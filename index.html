@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a84ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="操作系统刷题">
+<title>操作系统原理 · 刷题</title>
+<style>
+:root{
+  --bg:#eef0f6;
+  --card:rgba(255,255,255,.66);
+  --card2:rgba(255,255,255,.5);
+  --line:rgba(255,255,255,.7);
+  --ink:#1c1c1e;
+  --ink2:#6e6e73;
+  --ink3:#aeaeb2;
+  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --purple:#bf5af2;
+  --r-lg:28px; --r-md:20px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --shadow:0 12px 40px rgba(20,30,60,.12);
+  --shadow-sm:0 4px 16px rgba(20,30,60,.08);
+  --sat:1.8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0d14;
+    --card:rgba(38,40,54,.62);
+    --card2:rgba(38,40,54,.42);
+    --line:rgba(255,255,255,.12);
+    --ink:#f5f5f7; --ink2:#a6a6b2; --ink3:#6e6e7c;
+    --shadow:0 12px 40px rgba(0,0,0,.45);
+    --shadow-sm:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.55;
+  overscroll-behavior:none;overflow-x:hidden;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+}
+/* ====== 背景光斑 ====== */
+.blob{position:fixed;border-radius:50%;filter:blur(70px) saturate(1.4);opacity:.6;z-index:-2;will-change:transform}
+.b1{width:72vmax;height:72vmax;left:-22vmax;top:-24vmax;
+  background:radial-gradient(circle at 32% 32%,#5ac8fa,#0a84ff 60%,#5e5ce6);
+  animation:drift1 26s var(--ease) infinite alternate}
+.b2{width:58vmax;height:58vmax;right:-20vmax;top:-6vmax;
+  background:radial-gradient(circle at 60% 40%,#ff9ff3,#bf5af2 55%,#5e5ce6);
+  animation:drift2 32s var(--ease) infinite alternate}
+.b3{width:56vmax;height:56vmax;left:-14vmax;bottom:-22vmax;
+  background:radial-gradient(circle at 50% 50%,#ffd60a,#ff9f0a 55%,#ff6b6b);
+  animation:drift3 38s var(--ease) infinite alternate}
+.b4{width:40vmax;height:40vmax;right:-8vmax;bottom:-16vmax;
+  background:radial-gradient(circle at 40% 60%,#64d2ff,#30d158 60%,#0a84ff);
+  animation:drift1 30s var(--ease) infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.12) rotate(12deg)}}
+@keyframes drift2{to{transform:translate(-8vmax,9vmax) scale(.92)}}
+@keyframes drift3{to{transform:translate(7vmax,-9vmax) scale(1.08)}}
+/* ====== 玻璃 ====== */
+.glass{
+  background:var(--card);
+  -webkit-backdrop-filter:blur(30px) saturate(var(--sat));
+  backdrop-filter:blur(30px) saturate(var(--sat));
+  border:1px solid var(--line);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.28);
+  border-radius:var(--r-lg);
+}
+@media (prefers-color-scheme: dark){
+  .glass{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+}
+/* ====== 布局 ====== */
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+.screen{padding-top:calc(18px + env(safe-area-inset-top))}
+.hidden{display:none!important}
+/* ====== 首页 ====== */
+.hero{display:flex;flex-direction:column;align-items:center;padding:34px 20px 30px;position:relative;overflow:hidden}
+.hero .ring-wrap{position:relative;width:158px;height:158px;margin-bottom:18px}
+.ring-wrap svg{transform:rotate(-90deg);width:158px;height:158px}
+.ring-bg{fill:none;stroke:rgba(120,120,128,.16);stroke-width:12}
+.ring-fg{fill:none;stroke:var(--blue);stroke-width:12;stroke-linecap:round;
+  transition:stroke-dashoffset 1s var(--ease)}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-txt b{font-size:34px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.ring-txt span{font-size:12px;color:var(--ink2);font-weight:500}
+.hero h1{font-size:24px;font-weight:700;letter-spacing:.2px}
+.hero p{color:var(--ink2);font-size:13.5px;margin-top:4px}
+.chips{display:flex;gap:10px;width:100%;margin-top:22px}
+.chip{flex:1;padding:12px 6px;text-align:center}
+.chip b{display:block;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip span{font-size:11.5px;color:var(--ink2)}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px 20px;border:none;border-radius:20px;
+  font:inherit;font-weight:600;font-size:16px;letter-spacing:.2px;color:#fff;
+  cursor:pointer;touch-action:manipulation;user-select:none;
+  transition:transform .28s var(--spring),box-shadow .3s,opacity .3s,filter .3s;
+}
+.btn:active{transform:scale(.965)}
+.btn.pri{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 10px 26px rgba(10,132,255,.35)}
+.btn.sub{background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--shadow-sm)}
+.btn.warn{color:var(--red);font-weight:600}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn svg{width:20px;height:20px}
+.fixcard{margin-top:18px;padding:18px}
+.fixcard summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;list-style:none}
+.fixcard summary::-webkit-details-marker{display:none}
+.fixcard summary .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.fixcard .fixbody{margin-top:12px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.fixcard .fixbody b{color:var(--ink)}
+.fixcard .fixbody .ok{color:var(--green);font-weight:700}
+.foot{text-align:center;color:var(--ink3);font-size:11.5px;margin-top:26px;padding-bottom:8px}
+/* ====== 顶栏 ====== */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;margin:0 -18px;
+  background:linear-gradient(var(--bg) 60%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.iconbtn{
+  width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card2);color:var(--blue);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  transition:transform .25s var(--spring);
+  touch-action:manipulation;
+}
+.iconbtn:active{transform:scale(.9)}
+.iconbtn svg{width:20px;height:20px}
+.topbar .title{flex:1;text-align:center;font-weight:700;font-size:16px;letter-spacing:.2px}
+.topbar .spacer{width:40px;flex:none}
+.pbar{height:4px;background:rgba(120,120,128,.16);border-radius:2px;overflow:hidden;margin:4px 0 14px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a84ff,#5e5ce6);
+  border-radius:2px;transition:width .6s var(--ease)}
+/* ====== 题目卡 ====== */
+.qstage{position:relative}
+.qcard{padding:22px 20px 24px}
+.qmeta{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.badge{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:#fff}
+.badge.num{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 4px 12px rgba(10,132,255,.3)}
+.badge.type{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
+.qtext{font-size:16.5px;font-weight:600;line-height:1.7;letter-spacing:.15px}
+.opts{display:flex;flex-direction:column;gap:11px;margin-top:20px}
+.opt{
+  display:flex;align-items:flex-start;gap:13px;padding:15px 16px;border-radius:18px;
+  background:var(--card2);border:1.5px solid var(--line);cursor:pointer;
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  transition:transform .28s var(--spring),border-color .3s,background .3s,opacity .3s;
+  touch-action:manipulation;user-select:none;
+}
+.opt:active{transform:scale(.97)}
+.opt .key{
+  flex:none;width:32px;height:32px;border-radius:50%;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+  background:rgba(120,120,128,.13);color:var(--ink);
+  transition:transform .35s var(--spring),background .3s,color .3s;
+}
+.opt .ot{font-size:15.5px;line-height:1.6;padding-top:3px}
+.opt.right{border-color:var(--green);background:rgba(48,209,88,.14)}
+.opt.right .key{background:var(--green);color:#fff;transform:scale(1.08)}
+.opt.wrong{border-color:var(--red);background:rgba(255,69,58,.13);animation:shake .42s var(--ease)}
+.opt.wrong .key{background:var(--red);color:#fff}
+.opt.dim{opacity:.5}
+.opt.locked{pointer-events:none}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
+/* 解析 */
+.explain{
+  margin-top:18px;border-radius:20px;padding:16px 18px;overflow:hidden;
+  background:var(--card2);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-top:0;
+  transition:max-height .55s var(--ease),opacity .45s,padding .45s,margin .45s;
+}
+.explain.show{max-height:400px;opacity:1;padding:16px 18px;margin-top:18px}
+.explain .ex-head{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;margin-bottom:8px}
+.explain .ex-head .ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.explain .ex-head .ic.ok{background:var(--green)}.explain .ex-head .ic.no{background:var(--red)}
+.explain .ex-body{font-size:13.8px;color:var(--ink2);line-height:1.75}
+.explain .ex-body b{color:var(--ink)}
+.redo{margin-top:12px;font-size:12.5px;color:var(--blue);background:none;border:none;font:inherit;cursor:pointer;padding:4px 8px}
+/* 底栏按钮 */
+.navbar{display:flex;gap:12px;margin-top:16px}
+.navbar .btn{flex:1}
+.navbar .btn.sub{flex:0 0 92px}
+/* 入场动画 */
+.qcard{-webkit-animation:rise .5s var(--ease);animation:rise .5s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+/* ====== 答题卡 bottom sheet ====== */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
+  transition:opacity .4s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:40}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:640px;margin:0 auto;
+  background:var(--card);-webkit-backdrop-filter:blur(34px) saturate(var(--sat));
+  backdrop-filter:blur(34px) saturate(var(--sat));
+  border:1px solid var(--line);border-bottom:none;border-radius:28px 28px 0 0;
+  box-shadow:0 -14px 50px rgba(20,30,60,.25);
+  padding:10px 22px calc(24px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .55s var(--ease);
+}
+.sheet.show{transform:none}
+.sheet .grip{width:40px;height:5px;border-radius:3px;background:rgba(120,120,128,.3);margin:6px auto 14px}
+.sheet h3{text-align:center;font-size:15px;margin-bottom:6px}
+.sheet .legend{display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--ink2);margin-bottom:14px}
+.sheet .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;max-height:46vh;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.cell{
+  height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+  font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:transform .22s var(--spring),background .25s,border-color .25s;
+  touch-action:manipulation;
+}
+.cell:active{transform:scale(.88)}
+.cell.done-ok{background:rgba(48,209,88,.2);border-color:rgba(48,209,88,.55)}
+.cell.done-no{background:rgba(255,69,58,.18);border-color:rgba(255,69,58,.5)}
+.cell.cur{outline:2.5px solid var(--blue);outline-offset:1px}
+/* ====== 结果页 ====== */
+.result{display:flex;flex-direction:column;align-items:center;padding:44px 20px 30px;text-align:center}
+.result .ring-wrap{width:190px;height:190px;margin-bottom:22px}
+.result .ring-wrap svg{width:190px;height:190px}
+.result .ring-txt b{font-size:40px}
+.result h1{font-size:25px;font-weight:700}
+.result .sub{color:var(--ink2);font-size:13.5px;margin-top:6px}
+.result .stats{display:flex;gap:10px;width:100%;margin-top:24px}
+.result .actions{margin-top:26px}
+/* ====== 提示 toast ====== */
+.toast{
+  position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  padding:11px 22px;border-radius:99px;font-size:13.5px;font-weight:600;color:#fff;
+  background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  opacity:0;pointer-events:none;transition:opacity .35s,transform .45s var(--spring);z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+
+<main class="wrap">
+
+  <!-- 首页 -->
+  <section id="home" class="screen">
+    <div class="glass hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+          <circle class="ring-fg" id="homeRing" cx="60" cy="60" r="50"></circle>
+        </svg>
+        <div class="ring-txt"><b id="homePct">0%</b><span id="homeDone">已刷 0/65</span></div>
+      </div>
+      <h1>操作系统原理 · 刷题</h1>
+      <p>65 道题 · 单选 + 判断 · 进度自动保存</p>
+      <div class="chips">
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cRight">—</b><span>正确率</span></div>
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cWrong">0</b><span>错题</span></div>
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cRest">65</b><span>未做</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn pri" id="btnGo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span id="goLabel">继续刷题</span>
+      </button>
+      <button class="btn sub" id="btnWrong">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v6l4 2"/></svg>
+        刷错题
+      </button>
+      <button class="btn sub" id="btnRest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".5"/></svg>
+        刷未做题
+      </button>
+      <button class="btn sub warn" id="btnReset">重置进度</button>
+    </div>
+    <details class="glass fixcard">
+      <summary><span class="dot"></span>已修正 3 处答案错误，点开查看</summary>
+      <div class="fixbody">
+        原答案清单里有 3 道题给错了，本网站已按正确解析修正：<br>
+        · 第 <b>7</b> 题：信号量值 2&gt;0 → 可用资源 M=2、等待 N=0，应选 <span class="ok">D</span>（原答案 A 错）<br>
+        · 第 <b>46</b> 题：「用户登录一定会引起进程的创建」过于绝对，应判 <span class="ok">B 错误</span>（原答案 A 错）<br>
+        · 第 <b>59</b> 题：「PCB 全部信息存放在内核空间」不正确，应判 <span class="ok">B 错误</span>（原答案 A 错）
+      </div>
+    </details>
+    <div class="foot">iOS 玻璃态 · 手机 / 平板自适应 · 数据保存在本机</div>
+  </section>
+
+  <!-- 刷题 -->
+  <section id="quiz" class="screen hidden">
+    <div class="topbar">
+      <button class="iconbtn" id="btnBack" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title" id="quizTitle">刷题</div>
+      <button class="iconbtn" id="btnSheet" aria-label="答题卡">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      </button>
+    </div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="qstage">
+      <div class="glass qcard" id="qcard">
+        <div class="qmeta">
+          <span class="badge num" id="qNum">第 1 题</span>
+          <span class="badge type" id="qType">单选题</span>
+        </div>
+        <div class="qtext" id="qText"></div>
+        <div class="opts" id="opts"></div>
+        <div class="explain" id="explain">
+          <div class="ex-head" id="exHead"></div>
+          <div class="ex-body" id="exBody"></div>
+          <button class="redo" id="redo">重新作答本题</button>
+        </div>
+      </div>
+    </div>
+    <div class="navbar">
+      <button class="btn sub" id="btnPrev">上一题</button>
+      <button class="btn pri" id="btnNext">下一题</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="result" class="screen hidden">
+    <div class="glass result">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+          <circle class="ring-fg" id="resRing" cx="60" cy="60" r="50"></circle>
+        </svg>
+        <div class="ring-txt"><b id="resPct">0%</b><span>正确率</span></div>
+      </div>
+      <h1 id="resTitle">本轮完成 🎉</h1>
+      <p class="sub" id="resSub"></p>
+      <div class="stats">
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="rOk">0</b><span>答对</span></div>
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="rNo">0</b><span>答错</span></div>
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="rTot">0</b><span>已做</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn pri" id="btnAgainWrong">重刷本轮错题</button>
+        <button class="btn sub" id="btnHome">返回首页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 答题卡 -->
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grip"></div>
+  <h3>答题卡</h3>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>答对</span>
+    <span><i style="background:var(--red)"></i>答错</span>
+    <span><i style="background:rgba(120,120,128,.25)"></i>未做</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 题库（已修正 3 处错答案：7→D 46→B 59→B） ================= */
+const QS = [
+{t:0,q:"死锁的四个必要条件无法破坏的是（ ）。",o:["互斥条件","请求与保持条件","非剥夺条件","循环等待条件"],a:0,e:"有些资源（如打印机、临界变量）天生只能互斥使用，所以<b>互斥条件无法破坏</b>，只能破坏其余三个条件。"},
+{t:0,q:"下列关于操作系统异步性特征描述正确的是（ ）。",o:["多个进程同一时刻同时运行","进程以不可预知速度向前推进","多个用户同时使用一台主机","进程执行速度是可预测的"],a:1,e:"异步性：多个进程并发执行时，各自以<b>不可预知的速度</b>向前推进，走走停停。"},
+{t:0,q:"进程和程序的本质区别是（ ）。",o:["进程在内存，程序在外存","进程是动态的，程序是静态的","进程有名字，程序没有","进程占用 CPU，程序一定不占用"],a:1,e:"进程是程序的一次执行过程，<b>动态</b>（有创建、运行、消亡的生命期）；程序是<b>静态</b>的指令与数据集合。"},
+{t:0,q:"资源分配图化简的前提条件是找到（ ）。",o:["既不阻塞又不是孤立点的非阻塞进程结点","存在环路的进程结点","所有占有资源的进程结点","所有请求资源的进程结点"],a:0,e:"化简时先找<b>既不阻塞又非孤立</b>的进程结点，消去其请求边与分配边，再逐步化简其余结点。"},
+{t:0,q:"关于死锁的预防，破坏“请求和保持”条件的做法是（ ）。",o:["把临界资源改造为可同时访问的共享资源","对全部资源统一编号，按序申请资源","允许系统强行剥夺进程占有的资源","进程运行前一次性申请全部需要资源"],a:3,e:"<b>一次性申请全部资源</b>（资源静态分配）破坏“请求与保持”；按序申请破坏“循环等待”；强行剥夺破坏“非剥夺”。"},
+{t:0,q:"在实时操作系统中，最重要的指标是（ ）。",o:["响应时间","吞吐量","资源利用率","公平性"],a:0,e:"实时系统要求系统在严格时间限制内响应事件，最看重<b>响应时间（及时性）</b>。"},
+{t:0,q:"设与某资源相关联的信号量初值为 4，当前值为 2，若 M 表示该资源的可用个数，N 表示等待该资源的进程数，则 M 和 N 分别是（ ）。",o:["0，1","1，0","1，2","2，0"],a:3,e:"信号量值 <b>2&gt;0</b>：值为正时表示可用资源数，故 M=2；没有进程等待，N=0。⚠️ 原答案 A 是错的，正确为 D。"},
+{t:0,q:"操作系统的功能是进行处理机管理、（ ）管理、设备管理、文件管理、用户接口管理。",o:["进程","存储器","硬件","软件"],a:1,e:"操作系统五大功能：处理机管理、<b>存储器管理</b>、设备管理、文件管理、用户接口管理。"},
+{t:0,q:"在 Linux 操作系统实验中，使用 fork() 系统调用创建子进程，下面描述正确的是（ ）。",o:["fork 调用成功，子进程返回 pid>0，父进程返回 0","fork 调用成功，父进程得到子进程 PID，子进程返回 0","fork 创建子进程之后父子进程共享全部栈数据，写操作不会复制","fork 执行失败返回 1"],a:1,e:"fork 成功后：<b>父进程返回子进程 PID（&gt;0），子进程返回 0</b>；写时复制；失败返回 -1。"},
+{t:0,q:"在页面置换算法中，Belady 异常会出现在（ ）。",o:["FIFO","LRU","OPT","Clock"],a:0,e:"Belady 异常（分配页框增多缺页反而增加）只会出现在 <b>FIFO</b> 算法；LRU、OPT 属栈式算法不会出现。"},
+{t:0,q:"下列关于银行家算法的叙述中，正确的是（ ）。",o:["银行家算法可以预防死锁","当系统处于安全状态时，系统中一定无死锁","当系统处于不安全状态时，系统中一定会出现死锁进程","银行家算法破坏了死锁必要条件中的“请求和保持”条件"],a:1,e:"安全状态 ⇒ 一定无死锁；<b>不安全状态不一定死锁</b>；银行家算法是“避免”死锁，不是预防。"},
+{t:0,q:"在可变分区管理方式中，紧凑技术的作用是（ ）。",o:["分配内存","回收内存","集中空闲区","释放内存"],a:2,e:"紧凑：移动内存中的程序，把分散的小空闲区<b>集中</b>成连续的大空闲区，代价是开销大。"},
+{t:0,q:"对于处理机调度中的高响应比调度算法，通常影响响应比的主要因素可以是（ ）。",o:["程序长度","静态优先数","周转时间","等待时间"],a:3,e:"响应比 = 1 + 等待时间 / 要求服务时间，主要随<b>等待时间</b>增长而提高。"},
+{t:0,q:"以下哪个不是进程的特征（ ）。",o:["动态性","并发性","独立性","永久性"],a:3,e:"进程特征：动态性、并发性、独立性、异步性、结构性——没有“<b>永久性</b>”，进程有始有终。"},
+{t:0,q:"在请求分页存储管理方式中，下面关于缺页中断描述不正确的是（ ）。",o:["只有进程所访问的页不在内存时才会产生缺页中断","缺页中断是在指令执行期间产生和处理中断信号","一条指令在执行期间可能要产生多次中断","缺页中断是在指令执行完成后产生"],a:3,e:"缺页中断是在<b>指令执行期间</b>产生并处理的（不是执行完成后），一条指令可能跨多个页而产生多次缺页。"},
+{t:0,q:"分时操作系统的时间片一定，那么（ ），则响应时间越长。",o:["用户数越多","用户数越少","内存越少","内存越大"],a:0,e:"时间片固定时，<b>用户数越多</b>，每个用户轮询一周的时间越长，响应时间越长。"},
+{t:0,q:"分页存储管理中页表的主要作用是（ ）。",o:["保存逻辑段到物理内存段映射","保存文件目录信息","记录磁盘空闲块信息","实现页号到物理块号地址映射"],a:3,e:"页表实现<b>页号 → 物理块号</b>的地址映射（段表才是段号→段基址/长度）。"},
+{t:0,q:"操作系统通过（ ）对进程进行管理。",o:["进程","进程控制块","进程启动程序","进程控制区"],a:1,e:"<b>PCB（进程控制块）</b>记录进程的全部信息，系统通过 PCB 感知和管理进程。"},
+{t:0,q:"操作系统的基本类型有（ ）。",o:["批处理系统、分时系统及多任务系统","批处理系统、分时系统及实时系统","单用户系统、多用户系统及批处理系统","实时系统、分时系统、多用户系统"],a:1,e:"基本类型：<b>批处理系统、分时系统、实时系统</b>（“多任务/单多用户”不是这一划分）。"},
+{t:0,q:"若信号量初值为 3，当前值为 -1，表示该信号量上有（ ）个进程在等待。",o:["4","1","2","3"],a:1,e:"信号量为负时，其绝对值即等待进程数：<b>|−1| = 1</b> 个进程在等待。"},
+{t:0,q:"多道程序设计是指（ ）。",o:["单个处理器上并发运行多个程序","单个处理器上顺序运行多个程序","多个处理器上并发运行单个程序","多个处理器上顺序运行多个程序"],a:0,e:"多道程序设计：<b>单个处理器上</b>内存中同时驻留多道程序，并发运行。"},
+{t:0,q:"设备独立性是指（ ）。",o:["用户程序独立于具体物理设备","设备不需要驱动程序","设备可以脱离操作系统运行","外设之间互不影响"],a:0,e:"设备独立性：用户程序使用<b>逻辑设备名</b>申请设备，独立于具体物理设备。"},
+{t:0,q:"一个进程的基本状态可以从其他两种状态转变过去，这个进程的状态一定是（ ）。",o:["运行态","阻塞态","就绪态","终止态"],a:2,e:"<b>就绪态</b> ← 运行态（时间片完/被抢占）与 就绪态 ← 阻塞态（等待事件完成）都可转换过去。"},
+{t:0,q:"银行家算法的作用是（ ）。",o:["预防死锁","避免死锁","检测死锁","解除死锁"],a:1,e:"银行家算法在分配前做安全性检查，用于<b>避免</b>死锁。"},
+{t:0,q:"现代操作系统设置用户态与内核态，以下描述正确的是（ ）。",o:["内核态权限更高，可访问全部硬件资源","用户态可以直接执行全部硬件指令","内核程序运行在用户态","用户程序发生系统调用后仍然处于用户态"],a:0,e:"<b>内核态权限更高</b>；用户态不能执行特权指令；系统调用会陷入内核态。"},
+{t:0,q:"下列选项中，不属于原语特点的是（ ）。",o:["属于内核程序段","执行具备原子性","执行过程允许被中断","用于完成特定系统功能"],a:2,e:"原语执行<b>不可中断</b>（原子性），“允许被中断”不是原语的特点。"},
+{t:0,q:"若系统中有五个并发进程涉及某个相同的变量 A，则变量 A 的相关临界区是由（ ）临界区构成。",o:["2 个","3 个","4 个","5 个"],a:3,e:"每个访问变量 A 的进程各有一段临界区，共 <b>5 个</b>。"},
+{t:0,q:"当 CPU 执行操作系统代码时，称处理机处于（ ）。",o:["自由态","目态","管态（内核态）","就绪态"],a:2,e:"执行 OS 内核代码 = <b>管态（内核态）</b>；执行用户程序 = 目态（用户态）。"},
+{t:0,q:"进程同步的主要方法不包括（ ）。",o:["信号量机制","管程机制","消息传递机制","随机机制"],a:3,e:"同步机制：信号量、管程、消息传递（PV 原语）等；“<b>随机机制</b>”不存在。"},
+{t:0,q:"DMA 控制器工作时，数据传输直接在哪两者之间完成（ ）。",o:["CPU 与外设","内存与外设","CPU 与内存","通道与外设"],a:1,e:"DMA 方式下数据直接在<b>内存与外设</b>间传输，CPU 只负责启停和校验。"},
+{t:0,q:"磁盘访问时间组成部分不包含（ ）。",o:["寻道时间","旋转延迟时间","数据传输时间","进程调度时间"],a:3,e:"访问时间 = 寻道 + 旋转延迟 + 传输时间；“进程调度时间”与磁盘访问无关。"},
+{t:0,q:"系统中有 4 个进程都要使用某类资源。若每个进程最多需要 3 个该类资源，为保证系统不发生死锁，系统应提供该类资源至少是（ ）。",o:["3 个","4 个","9 个","12 个"],a:2,e:"4×(3−1)+1 = <b>9</b> 个，保证至少一个进程能获得全部资源而运行结束。"},
+{t:0,q:"设有三个作业 J1、J2、J3，它们的到达时间和执行时间如下：J1 8:00 到达，执行 2 小时；J2 8:45 到达，执行 1 小时；J3 9:30 到达，执行 0.25 小时。它们在一台处理器上按单道运行，若采用短作业优先调度算法，则此三个作业的执行次序是（ ）。",o:["J3，J2，J1","J1，J2，J3","J1，J3，J2","J3，J1，J2"],a:2,e:"8:00 只有 J1 到达 → J1 先运行（8:00–10:00）；10:00 时 J2(1h)、J3(0.25h) 都在，SJF 选短的 J3，再 J2 → <b>J1、J3、J2</b>。"},
+{t:0,q:"OPT（最佳置换）页面置换算法选择淘汰的页面是（ ）。",o:["最先进入内存的页面","未来最长时间不再被访问的页面","最近最少使用页面","最近未被访问页面"],a:1,e:"OPT 淘汰<b>未来最长时间不再被访问</b>的页面，缺页率最低，但无法实现，只作参照。"},
+{t:0,q:"进程从就绪状态转换为执行状态的原因是（ ）。",o:["时间片用完","被高优先级进程抢占","获得 CPU","等待的事件已发生"],a:2,e:"就绪→执行：进程被调度<b>获得 CPU</b>；时间片用完是执行→就绪。"},
+{t:1,q:"通道是一种通用处理机。（ ）",o:["正确","错误"],a:1,e:"通道是<b>专用的 I/O 处理机</b>，只执行通道程序完成 I/O，不是通用处理机 → 错误。"},
+{t:1,q:"时钟 Clock 置换算法仅仅使用页面的修改位完成页面淘汰判断。（ ）",o:["正确","错误"],a:1,e:"Clock 使用<b>访问位</b>（改进型 Clock 才结合修改位），只靠修改位不对 → 错误。"},
+{t:1,q:"采用多道程序设计的系统中，系统并发执行的程序道数越多系统效率就越高。（ ）",o:["正确","错误"],a:1,e:"道数过多会加剧内存与 CPU 竞争、抖动，效率反而下降，并非越多越好 → 错误。"},
+{t:1,q:"在多级目录中，进行文件检索都需从根目录开始。（ ）",o:["正确","错误"],a:1,e:"可以从<b>当前目录</b>用相对路径开始，不必都从根目录 → 错误。"},
+{t:1,q:"缓冲技术中的缓冲池在设备控制器中。（ ）",o:["正确","错误"],a:1,e:"缓冲池在<b>内存</b>中开辟，不在设备控制器中 → 错误。"},
+{t:1,q:"时间片轮转 RR 算法属于一种非抢占式调度算法。（ ）",o:["正确","错误"],a:1,e:"RR 时间片用完即被剥夺 CPU，是典型的<b>抢占式</b>算法 → 错误。"},
+{t:1,q:"在段页式存储管理中，每个段都对应一个页表。（ ）",o:["正确","错误"],a:0,e:"段页式：先分段、段内再分页，<b>每个段对应一个页表</b> → 正确。"},
+{t:1,q:"文件系统采用多级目录结构后，对于不同用户的文件，其文件名可以相同，也可以不同。（ ）",o:["正确","错误"],a:0,e:"不同用户目录不同，文件名可以相同（不冲突）也可以不同 → 正确。"},
+{t:1,q:"SCAN 磁盘调度算法可能会出现饥饿现象。（ ）",o:["正确","错误"],a:0,e:"若新请求源源不断出现在磁头前进方向，位于刚扫过一侧的请求可能长期等不到服务 → 可能出现<b>饥饿</b>。"},
+{t:1,q:"虚拟设备是指把一个物理设备变换成多个对应的逻辑设备。（ ）",o:["正确","错误"],a:0,e:"虚拟设备（如 SPOOLing 把一台独占设备变多台共享逻辑设备）→ 正确。"},
+{t:1,q:"用户登录一定会引起进程的创建。（ ）",o:["正确","错误"],a:1,e:"“一定”过于绝对：登录只是引起进程创建的<b>可能事件之一</b>，若系统已为该用户/终端保留服务进程（进程复用），登录就不再创建新进程 → 错误。⚠️ 原答案 A 是错的，正确为 B。"},
+{t:1,q:"文件的逻辑结构是从用户观点出发所看到的文件的组织形式。（ ）",o:["正确","错误"],a:0,e:"逻辑结构是<b>用户视角</b>的组织形式（顺序、索引、索引顺序等），物理结构才涉及存储 → 正确。"},
+{t:1,q:"在分页存储管理中，减少页面大小可以减少内存的浪费，所以页面越小越好。（ ）",o:["正确","错误"],a:1,e:"页面太小 → 页表庞大、占用内存多、缺页频繁，开销大，并非越小越好 → 错误。"},
+{t:1,q:"若资源分配图中存在环，则一定产生了死锁。（ ）",o:["正确","错误"],a:1,e:"有环<b>不一定</b>死锁：仅当每类资源只有一个实例时，环才是死锁的充分必要条件 → 错误。"},
+{t:1,q:"原语是一种不可分割的操作。（ ）",o:["正确","错误"],a:0,e:"原语具有原子性，执行过程不可中断，是<b>不可分割</b>的操作 → 正确。"},
+{t:1,q:"批处理系统的主要优点是资源利用率高和交互能力强。（ ）",o:["正确","错误"],a:1,e:"批处理资源利用率高，但<b>没有交互能力</b>（交互强的是分时系统）→ 错误。"},
+{t:1,q:"段式存储管理比页式存储管理更利于信息的共享。（ ）",o:["正确","错误"],a:0,e:"段按逻辑单位划分，天然适合按模块<b>共享与保护</b>；页是物理划分 → 正确。"},
+{t:1,q:"同一进程内部多个线程切换时，需要切换页表。（ ）",o:["正确","错误"],a:1,e:"同进程线程<b>共享地址空间</b>，线程切换不换页表；进程切换才换 → 错误。"},
+{t:1,q:"不同的进程所执行的程序代码一定不同。（ ）",o:["正确","错误"],a:1,e:"父子进程、多个用户可运行<b>同一程序</b>，代码可以相同 → 错误。"},
+{t:1,q:"采用资源的静态分配方法可以预防死锁。（ ）",o:["正确","错误"],a:0,e:"静态分配（运行前一次申请全部资源）破坏“请求与保持”条件，可<b>预防</b>死锁 → 正确。"},
+{t:1,q:"一旦出现死锁，所有进程都不能运行。（ ）",o:["正确","错误"],a:1,e:"死锁只让卷入环路的进程无法推进，<b>未卷入的进程仍可运行</b> → 错误。"},
+{t:1,q:"SPOOLing 系统中输出井是在磁盘上开辟的存储区域。（ ）",o:["正确","错误"],a:0,e:"SPOOLing 的输入井、输出井都是<b>磁盘</b>上的缓冲存储区 → 正确。"},
+{t:1,q:"固定分区存储管理会产生内部碎片，不会产生外部碎片。（ ）",o:["正确","错误"],a:0,e:"固定分区：分区大小固定，作业小于分区产生<b>内部碎片</b>；分区独立无外部碎片 → 正确。"},
+{t:1,q:"进程控制块 PCB 是进程存在的唯一标志，PCB 全部信息存放在内核空间。（ ）",o:["正确","错误"],a:1,e:"“PCB 是进程存在的唯一标志”正确；但 PCB 只存放进程<b>控制信息</b>，进程映像的代码、数据、栈等信息在用户空间，并非“全部信息”都在内核空间 → 错误。⚠️ 原答案 A 是错的，正确为 B。"},
+{t:1,q:"独占分配适用于大多数低速设备，共享分配适用于高速设备。（ ）",o:["正确","错误"],a:0,e:"低速设备（打印机等）独占使用，高速设备（磁盘等）共享使用 → 正确。"},
+{t:1,q:"抖动是由于页面置换算法的某些缺陷而引起的。（ ）",o:["正确","错误"],a:0,e:"页面置换不当（如给进程分配页框过少）导致页面频繁换入换出，即<b>抖动</b> → 正确。"},
+{t:1,q:"记录型信号量中，信号量小于 0 时，其绝对值代表当前阻塞等待该资源的进程数目。（ ）",o:["正确","错误"],a:0,e:"记录型信号量为负时，<b>绝对值 = 等待队列中的进程数</b> → 正确。"},
+{t:1,q:"并发是指多个任务在同一时刻同时执行。（ ）",o:["正确","错误"],a:1,e:"并发是宏观并行、微观串行（交替执行）；“同一时刻同时执行”是<b>并行</b> → 错误。"},
+{t:1,q:"前趋图中不允许出现环路，有环路代表存在进程循环依赖，程序无法执行。（ ）",o:["正确","错误"],a:0,e:"前趋图是有向无环图，出现环即循环依赖，程序无法执行 → 正确。"},
+{t:1,q:"操作系统中，内存的扩充就是指增加物理内存的容量。（ ）",o:["正确","错误"],a:1,e:"内存扩充指<b>逻辑扩充</b>（虚拟存储、覆盖、交换），不是增加物理内存 → 错误。"}
+];
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const C = 2*Math.PI*50;                       // 圆环周长 r=50
+const LETTERS = ['A','B','C','D'];
+const KEY = 'osquiz_v2';
+const store = {
+  load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); if(d && typeof d==='object') return d; }catch(e){} return {}; },
+  save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+};
+let data = store.load();
+if(!data.a || typeof data.a!=='object') data.a = {};          // 已答记录: id -> 所选 index
+if(!data.w || typeof data.w!=='object') data.w = {};          // 错题标记: id -> true
+
+let session = null;   // { list:[ids], idx }
+let curAnswered = false;
+
+const answered = id => data.a[id] !== undefined;
+const correct  = id => data.a[id] === QS[id].a;
+
+function pct(done,total){ return total? Math.round(done/total*100) : 0; }
+function setRing(el, p){
+  el.style.strokeDasharray = C;
+  el.style.strokeDashoffset = C * (1 - Math.min(p,100)/100);
+}
+function vibrate(ms){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+let toastTimer=null;
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ================= 首页 ================= */
+function refreshHome(){
+  const n=QS.length, done=Object.keys(data.a).length,
+        ok=QS.reduce((s,q,i)=> s + (answered(i)&&correct(i)?1:0),0),
+        wrong=Object.keys(data.w).filter(id=>data.w[id]).length;
+  $('homePct').textContent = pct(done,n)+'%';
+  $('homeDone').textContent = `已刷 ${done}/${n}`;
+  $('cRight').textContent = done? Math.round(ok/done*100)+'%' : '—';
+  $('cWrong').textContent = wrong;
+  $('cRest').textContent = n-done;
+  $('goLabel').textContent = done? '继续刷题' : '开始刷题';
+  $('btnWrong').disabled = !wrong;
+  $('btnRest').disabled = done===n;
+  setTimeout(()=>setRing($('homeRing'), pct(done,n)), 60);
+}
+function startSession(mode){
+  let list=[];
+  if(mode==='wrong')  list = QS.map((q,i)=>i).filter(i=>data.w[i]);
+  if(mode==='rest')   list = QS.map((q,i)=>i).filter(i=>!answered(i));
+  if(mode==='all')    list = QS.map((q,i)=>i);
+  if(!list.length){ toast(mode==='wrong'?'没有错题，太棒了':'全部做完了 🎉'); return; }
+  session = {list, idx:0};
+  show('quiz');
+  renderQuestion(true);
+}
+function show(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  $(name).classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'auto'});
+}
+
+/* ================= 答题 ================= */
+function renderQuestion(animate){
+  const id = session.list[session.idx], q = QS[id];
+  curAnswered = answered(id);
+  $('quizTitle').textContent =
+    (session.modeTitle||'刷题') + ` · ${session.idx+1}/${session.list.length}`;
+  $('qNum').textContent = `第 ${id+1} 题`;
+  $('qType').textContent = q.t? '判断题' : '单选题';
+  $('qText').textContent = q.q;
+  $('pfill').style.width = pct(session.idx+1, session.list.length)+'%';
+
+  const box = $('opts'); box.innerHTML='';
+  const labels = q.t? ['A. 正确','B. 错误'] : LETTERS.slice(0,q.o.length).map(L=>L+'. ');
+  q.o.forEach((txt,i)=>{
+    const b=document.createElement('div');
+    b.className='opt';
+    b.innerHTML=`<span class="key">${q.t?'AB'[i]:LETTERS[i]}</span><span class="ot">${labels[i]+txt}</span>`;
+    const chosen = data.a[id];
+    if(chosen!==undefined){
+      b.classList.add('locked');
+      if(i===q.a) b.classList.add('right');
+      else if(i===chosen) b.classList.add('wrong');
+      else b.classList.add('dim');
+    }else{
+      b.addEventListener('click', ()=>answer(id,i));
+    }
+    box.appendChild(b);
+  });
+
+  const ex=$('explain');
+  if(chosen!==undefined){
+    const ok = chosen===q.a;
+    $('exHead').innerHTML = `<span class="ic ${ok?'ok':'no'}">${ok?'✓':'✕'}</span>`+
+      (ok? '回答正确' : `回答错误 · 正确答案 ${LETTERS[q.a]||(q.t?'AB'[q.a]:'')}`);
+    $('exBody').innerHTML = q.e;
+    $('redo').style.display='inline-block';
+    requestAnimationFrame(()=>ex.classList.add('show'));
+  }else{
+    ex.classList.remove('show');
+    $('redo').style.display='none';
+  }
+  $('btnPrev').disabled = session.idx===0;
+  $('btnNext').textContent = session.idx===session.list.length-1? '完成' : '下一题';
+  if(animate){
+    const card=$('qcard');
+    card.style.animation='none'; void card.offsetWidth; card.style.animation='';
+  }
+}
+function answer(id, sel){
+  if(answered(id)) return;
+  data.a[id]=sel;
+  const ok = sel===QS[id].a;
+  if(!ok) data.w[id]=true; else delete data.w[id];
+  store.save(data);
+  vibrate(ok?12:[18,60,18]);
+  renderQuestion(false);
+}
+$('redo').addEventListener('click', ()=>{
+  const id=session.list[session.idx];
+  delete data.a[id]; delete data.w[id];
+  store.save(data);
+  renderQuestion(false);
+});
+
+/* ================= 导航 ================= */
+function goto(delta){
+  const ni = session.idx + delta;
+  if(ni<0 || ni>=session.list.length){
+    if(delta>0) finish();
+    return;
+  }
+  const card=$('qcard');
+  card.style.transition='transform .22s var(--ease), opacity .22s';
+  card.style.transform=`translateX(${delta>0?-26:26}px)`; card.style.opacity='0';
+  setTimeout(()=>{
+    session.idx=ni;
+    card.style.transition='none';
+    card.style.transform=`translateX(${delta>0?26:-26}px)`;
+    renderQuestion(true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      card.style.transition='transform .45s var(--ease), opacity .45s';
+      card.style.transform='none'; card.style.opacity='1';
+    }));
+  }, 210);
+}
+$('btnNext').addEventListener('click', ()=>goto(1));
+$('btnPrev').addEventListener('click', ()=>goto(-1));
+
+/* ================= 结果页 ================= */
+function finish(){
+  const ok = session.list.filter(id=>answered(id)&&correct(id)).length;
+  const no = session.list.filter(id=>answered(id)&&!correct(id)).length;
+  const done = session.list.filter(answered).length;
+  const p = pct(ok, done);
+  $('rOk').textContent=ok; $('rNo').textContent=no; $('rTot').textContent=done;
+  $('resSub').textContent = `本轮共 ${session.list.length} 题 · 已做 ${done} 题`;
+  $('resPct').textContent = p+'%';
+  $('resTitle').textContent = p>=90? '太强了 🏆' : p>=70? '很不错 👏' : p>=50? '继续加油 💪' : '再刷一轮 🔁';
+  show('result');
+  setRing($('resRing'), 0);
+  requestAnimationFrame(()=>setTimeout(()=>setRing($('resRing'), p), 80));
+  $('btnAgainWrong').style.display = no? 'flex':'none';
+  session=null;
+}
+$('btnAgainWrong').addEventListener('click', ()=>startSession('wrong'));
+$('btnHome').addEventListener('click', ()=>{ session=null; refreshHome(); show('home'); });
+
+/* ================= 答题卡 ================= */
+function openSheet(){
+  const g=$('grid'); g.innerHTML='';
+  (session? session.list : QS.map((q,i)=>i)).forEach(id=>{
+    const c=document.createElement('div');
+    c.className='cell';
+    if(answered(id)) c.classList.add(correct(id)?'done-ok':'done-no');
+    if(session && session.idx===session.list.indexOf(id)) c.classList.add('cur');
+    c.textContent=id+1;
+    c.addEventListener('click', ()=>{
+      if(!session) return;
+      session.idx=session.list.indexOf(id);
+      closeSheet(); renderQuestion(true);
+    });
+    g.appendChild(c);
+  });
+  $('sheet').classList.add('show'); $('mask').classList.add('show');
+}
+function closeSheet(){
+  $('sheet').classList.remove('show'); $('mask').classList.remove('show');
+}
+$('btnSheet').addEventListener('click', openSheet);
+$('mask').addEventListener('click', closeSheet);
+
+/* ================= 按钮 ================= */
+$('btnGo').addEventListener('click', ()=>startSession('all'));
+$('btnWrong').addEventListener('click', ()=>startSession('wrong'));
+$('btnRest').addEventListener('click', ()=>startSession('rest'));
+$('btnReset').addEventListener('click', ()=>{
+  if(confirm('确定清空所有刷题进度吗？')){
+    data={a:{},w:{}}; store.save(data);
+    toast('已重置'); refreshHome();
+  }
+});
+$('btnBack').addEventListener('click', ()=>{ session=null; refreshHome(); show('home'); });
+
+/* 键盘（平板外接键盘） */
+document.addEventListener('keydown', e=>{
+  if(!session) return;
+  if(['ArrowRight','ArrowLeft'].includes(e.key)) goto(e.key==='ArrowRight'?1:-1);
+  const k=e.key.toUpperCase();
+  if('ABCD'.includes(k) && !curAnswered){
+    const q=QS[session.list[session.idx]];
+    const idx = q.t? (k==='A'?0:k==='B'?1:-1) : LETTERS.indexOf(k);
+    if(idx>=0 && idx<q.o.length) answer(session.list[session.idx], idx);
+  }
+});
+
+/* ================= 启动 ================= */
+document.addEventListener('DOMContentLoaded', ()=>{
+  refreshHome();
+  setRing($('homeRing'), pct(Object.keys(data.a).length, QS.length));
+});
+</script>
+</body>
+</html>
