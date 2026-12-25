@@ -90,10 +90,10 @@ body{
 .ring-txt span{font-size:12px;color:var(--ink2);font-weight:500}
 .hero h1{font-size:24px;font-weight:700;letter-spacing:.2px}
 .hero p{color:var(--ink2);font-size:13.5px;margin-top:4px}
-.chips{display:flex;gap:10px;width:100%;margin-top:22px}
-.chip{flex:1;padding:12px 6px;text-align:center}
-.chip b{display:block;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.chip span{font-size:11.5px;color:var(--ink2)}
+.chips{display:flex;gap:8px;width:100%;margin-top:22px}
+.chip{flex:1;padding:12px 4px;text-align:center}
+.chip b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip span{font-size:11px;color:var(--ink2)}
 .actions{display:flex;flex-direction:column;gap:12px;margin-top:22px}
 .btn{
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -119,7 +119,7 @@ body{
 .foot{text-align:center;color:var(--ink3);font-size:11.5px;margin-top:26px;padding-bottom:8px}
 /* ====== 顶栏 ====== */
 .topbar{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
   padding:calc(10px + env(safe-area-inset-top)) 18px 10px;margin:0 -18px;
   background:linear-gradient(var(--bg) 60%,transparent);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
@@ -135,18 +135,32 @@ body{
 }
 .iconbtn:active{transform:scale(.9)}
 .iconbtn svg{width:20px;height:20px}
-.topbar .title{flex:1;text-align:center;font-weight:700;font-size:16px;letter-spacing:.2px}
-.topbar .spacer{width:40px;flex:none}
+.topbar .title{flex:1;text-align:center;font-weight:700;font-size:15.5px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.autopill{
+  flex:none;padding:9px 13px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  color:var(--ink2);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;
+  transition:all .28s var(--ease);touch-action:manipulation;user-select:none;
+}
+.autopill.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.35)}
 .pbar{height:4px;background:rgba(120,120,128,.16);border-radius:2px;overflow:hidden;margin:4px 0 14px}
 .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a84ff,#5e5ce6);
   border-radius:2px;transition:width .6s var(--ease)}
 /* ====== 题目卡 ====== */
 .qstage{position:relative}
 .qcard{padding:22px 20px 24px}
+.qcard.rise{-webkit-animation:rise .5s var(--ease);animation:rise .5s var(--ease)}
 .qmeta{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .badge{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:#fff}
 .badge.num{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 4px 12px rgba(10,132,255,.3)}
 .badge.type{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
+.star{
+  margin-left:auto;background:none;border:none;font-size:23px;line-height:1;
+  color:var(--ink3);cursor:pointer;padding:2px 8px;font-family:inherit;
+  transition:transform .3s var(--spring),color .25s;touch-action:manipulation;
+}
+.star.on{color:var(--orange)}
+.star:active{transform:scale(1.3)}
 .qtext{font-size:16.5px;font-weight:600;line-height:1.7;letter-spacing:.15px}
 .opts{display:flex;flex-direction:column;gap:11px;margin-top:20px}
 .opt{
@@ -155,7 +169,11 @@ body{
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
   transition:transform .28s var(--spring),border-color .3s,background .3s,opacity .3s;
   touch-action:manipulation;user-select:none;
+  -webkit-animation:optIn .42s var(--ease) both;animation:optIn .42s var(--ease) both;
 }
+.opt:nth-child(2){animation-delay:.05s}
+.opt:nth-child(3){animation-delay:.1s}
+.opt:nth-child(4){animation-delay:.15s}
 .opt:active{transform:scale(.97)}
 .opt .key{
   flex:none;width:32px;height:32px;border-radius:50%;font-weight:700;font-size:15px;
@@ -170,6 +188,8 @@ body{
 .opt.wrong .key{background:var(--red);color:#fff}
 .opt.dim{opacity:.5}
 .opt.locked{pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes optIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
 /* 解析 */
 .explain{
@@ -190,9 +210,6 @@ body{
 .navbar{display:flex;gap:12px;margin-top:16px}
 .navbar .btn{flex:1}
 .navbar .btn.sub{flex:0 0 92px}
-/* 入场动画 */
-.qcard{-webkit-animation:rise .5s var(--ease);animation:rise .5s var(--ease)}
-@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
 /* ====== 答题卡 bottom sheet ====== */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
   transition:opacity .4s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:40}
@@ -221,6 +238,7 @@ body{
 .cell:active{transform:scale(.88)}
 .cell.done-ok{background:rgba(48,209,88,.2);border-color:rgba(48,209,88,.55)}
 .cell.done-no{background:rgba(255,69,58,.18);border-color:rgba(255,69,58,.5)}
+.cell.star{outline:1.5px solid var(--orange);outline-offset:-1px}
 .cell.cur{outline:2.5px solid var(--blue);outline-offset:1px}
 /* ====== 结果页 ====== */
 .result{display:flex;flex-direction:column;align-items:center;padding:44px 20px 30px;text-align:center}
@@ -261,6 +279,7 @@ body{
       <div class="chips">
         <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cRight">—</b><span>正确率</span></div>
         <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cWrong">0</b><span>错题</span></div>
+        <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cStar">0</b><span>收藏</span></div>
         <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="cRest">65</b><span>未做</span></div>
       </div>
     </div>
@@ -269,9 +288,17 @@ body{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span id="goLabel">继续刷题</span>
       </button>
+      <button class="btn sub" id="btnShuffle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        乱序刷题（题目+选项都打乱）
+      </button>
       <button class="btn sub" id="btnWrong">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v6l4 2"/></svg>
         刷错题
+      </button>
+      <button class="btn sub" id="btnStar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        刷收藏题
       </button>
       <button class="btn sub" id="btnRest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".5"/></svg>
@@ -298,16 +325,18 @@ body{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="title" id="quizTitle">刷题</div>
+      <button class="autopill" id="btnAuto">自动</button>
       <button class="iconbtn" id="btnSheet" aria-label="答题卡">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       </button>
     </div>
     <div class="pbar"><i id="pfill"></i></div>
     <div class="qstage">
-      <div class="glass qcard" id="qcard">
+      <div class="glass qcard rise" id="qcard">
         <div class="qmeta">
           <span class="badge num" id="qNum">第 1 题</span>
           <span class="badge type" id="qType">单选题</span>
+          <button class="star" id="starBtn">☆</button>
         </div>
         <div class="qtext" id="qText"></div>
         <div class="opts" id="opts"></div>
@@ -358,6 +387,7 @@ body{
     <span><i style="background:var(--green)"></i>答对</span>
     <span><i style="background:var(--red)"></i>答错</span>
     <span><i style="background:rgba(120,120,128,.25)"></i>未做</span>
+    <span><i style="background:var(--orange)"></i>收藏</span>
   </div>
   <div class="grid" id="grid"></div>
 </div>
@@ -439,16 +469,19 @@ const QS = [
 const $ = id => document.getElementById(id);
 const C = 2*Math.PI*50;                       // 圆环周长 r=50
 const LETTERS = ['A','B','C','D'];
+const MODE_TITLE = {all:'顺序刷题', shuffle:'乱序刷题', wrong:'错题重刷', star:'收藏刷题', rest:'未做刷题'};
 const KEY = 'osquiz_v2';
 const store = {
   load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); if(d && typeof d==='object') return d; }catch(e){} return {}; },
   save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
 };
 let data = store.load();
-if(!data.a || typeof data.a!=='object') data.a = {};          // 已答记录: id -> 所选 index
-if(!data.w || typeof data.w!=='object') data.w = {};          // 错题标记: id -> true
+if(!data.a || typeof data.a!=='object') data.a = {};          // 已答: id -> 所选原选项 index
+if(!data.w || typeof data.w!=='object') data.w = {};          // 错题: id -> true
+if(!data.f || typeof data.f!=='object') data.f = {};          // 收藏: id -> true
+if(data.auto === undefined) data.auto = false;                // 自动下一题
 
-let session = null;   // { list:[ids], idx }
+let session = null;   // { list:[ids], idx, mode, shuffle, perm:{id->[显示序->原序]} }
 let curAnswered = false;
 
 const answered = id => data.a[id] !== undefined;
@@ -460,6 +493,11 @@ function setRing(el, p){
   el.style.strokeDashoffset = C * (1 - Math.min(p,100)/100);
 }
 function vibrate(ms){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+function shuffleArr(a){
+  const arr = a.slice();
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
 let toastTimer=null;
 function toast(msg){
   const t=$('toast'); t.textContent=msg; t.classList.add('show');
@@ -470,26 +508,41 @@ function toast(msg){
 function refreshHome(){
   const n=QS.length, done=Object.keys(data.a).length,
         ok=QS.reduce((s,q,i)=> s + (answered(i)&&correct(i)?1:0),0),
-        wrong=Object.keys(data.w).filter(id=>data.w[id]).length;
+        wrong=Object.keys(data.w).filter(id=>data.w[id]).length,
+        star=Object.keys(data.f).filter(id=>data.f[id]).length;
   $('homePct').textContent = pct(done,n)+'%';
   $('homeDone').textContent = `已刷 ${done}/${n}`;
   $('cRight').textContent = done? Math.round(ok/done*100)+'%' : '—';
   $('cWrong').textContent = wrong;
+  $('cStar').textContent = star;
   $('cRest').textContent = n-done;
   $('goLabel').textContent = done? '继续刷题' : '开始刷题';
   $('btnWrong').disabled = !wrong;
+  $('btnStar').disabled = !star;
   $('btnRest').disabled = done===n;
   setTimeout(()=>setRing($('homeRing'), pct(done,n)), 60);
 }
 function startSession(mode){
-  let list=[];
-  if(mode==='wrong')  list = QS.map((q,i)=>i).filter(i=>data.w[i]);
-  if(mode==='rest')   list = QS.map((q,i)=>i).filter(i=>!answered(i));
-  if(mode==='all')    list = QS.map((q,i)=>i);
-  if(!list.length){ toast(mode==='wrong'?'没有错题，太棒了':'全部做完了 🎉'); return; }
-  session = {list, idx:0};
+  let list;
+  if(mode==='wrong')       list = QS.map((q,i)=>i).filter(i=>data.w[i]);
+  else if(mode==='star')   list = QS.map((q,i)=>i).filter(i=>data.f[i]);
+  else if(mode==='rest')   list = QS.map((q,i)=>i).filter(i=>!answered(i));
+  else                     list = QS.map((q,i)=>i);
+  if(mode==='shuffle')     list = shuffleArr(list);
+  if(!list.length){
+    toast(mode==='wrong'? '没有错题，太棒了 🎉' : mode==='star'? '还没有收藏题，刷题时点右上角 ☆ 收藏' : '全部做完了 🎉');
+    return;
+  }
+  session = {list, idx:0, mode, shuffle: mode==='shuffle'};
+  // 每题生成"显示位→原选项"的映射；乱序模式打乱，顺序模式保持原序
+  session.perm = {};
+  QS.forEach((q,i)=>{
+    const p = [...Array(q.o.length).keys()];
+    session.perm[i] = session.shuffle? shuffleArr(p) : p;
+  });
+  $('btnAuto').classList.toggle('on', data.auto);
   show('quiz');
-  renderQuestion(true);
+  renderQuestion();
 }
 function show(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
@@ -498,30 +551,33 @@ function show(name){
 }
 
 /* ================= 答题 ================= */
-function renderQuestion(animate){
-  const id = session.list[session.idx], q = QS[id];
+function renderQuestion(){
+  const id = session.list[session.idx], q = QS[id], perm = session.perm[id];
   curAnswered = answered(id);
-  $('quizTitle').textContent =
-    (session.modeTitle||'刷题') + ` · ${session.idx+1}/${session.list.length}`;
+  $('quizTitle').textContent = `${MODE_TITLE[session.mode]} · ${session.idx+1}/${session.list.length}`;
   $('qNum').textContent = `第 ${id+1} 题`;
   $('qType').textContent = q.t? '判断题' : '单选题';
   $('qText').textContent = q.q;
   $('pfill').style.width = pct(session.idx+1, session.list.length)+'%';
+  const starBtn=$('starBtn');
+  starBtn.classList.toggle('on', !!data.f[id]);
+  starBtn.textContent = data.f[id]? '★' : '☆';
 
   const box = $('opts'); box.innerHTML='';
-  const labels = q.t? ['A. 正确','B. 错误'] : LETTERS.slice(0,q.o.length).map(L=>L+'. ');
-  q.o.forEach((txt,i)=>{
-    const b=document.createElement('div');
-    b.className='opt';
-    b.innerHTML=`<span class="key">${q.t?'AB'[i]:LETTERS[i]}</span><span class="ot">${labels[i]+txt}</span>`;
-    const chosen = data.a[id];
+  const chosen = data.a[id];
+  perm.forEach((oi,d)=>{
+    const b = document.createElement('div');
+    b.className = 'opt';
+    const letter = q.t? (oi===0?'A':'B') : LETTERS[d];
+    const label  = q.t? (oi===0?'A. 正确':'B. 错误') : LETTERS[d]+'. ';
+    b.innerHTML = `<span class="key">${letter}</span><span class="ot">${label}${q.o[oi]}</span>`;
     if(chosen!==undefined){
       b.classList.add('locked');
-      if(i===q.a) b.classList.add('right');
-      else if(i===chosen) b.classList.add('wrong');
+      if(oi===q.a) b.classList.add('right');
+      else if(oi===chosen) b.classList.add('wrong');
       else b.classList.add('dim');
     }else{
-      b.addEventListener('click', ()=>answer(id,i));
+      b.addEventListener('click', ()=>answer(id,oi));
     }
     box.appendChild(b);
   });
@@ -529,8 +585,9 @@ function renderQuestion(animate){
   const ex=$('explain');
   if(chosen!==undefined){
     const ok = chosen===q.a;
+    const dispL = q.t? (q.a===0?'A':'B') : LETTERS[perm.indexOf(q.a)];
     $('exHead').innerHTML = `<span class="ic ${ok?'ok':'no'}">${ok?'✓':'✕'}</span>`+
-      (ok? '回答正确' : `回答错误 · 正确答案 ${LETTERS[q.a]||(q.t?'AB'[q.a]:'')}`);
+      (ok? '回答正确' : `回答错误 · 正确答案 ${dispL}`);
     $('exBody').innerHTML = q.e;
     $('redo').style.display='inline-block';
     requestAnimationFrame(()=>ex.classList.add('show'));
@@ -540,25 +597,32 @@ function renderQuestion(animate){
   }
   $('btnPrev').disabled = session.idx===0;
   $('btnNext').textContent = session.idx===session.list.length-1? '完成' : '下一题';
-  if(animate){
-    const card=$('qcard');
-    card.style.animation='none'; void card.offsetWidth; card.style.animation='';
-  }
+
+  // 重启入场动画（先移除类 + 强制回流，保证每次都播放）
+  const card=$('qcard');
+  card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
 }
-function answer(id, sel){
+function answer(id, oi){
   if(answered(id)) return;
-  data.a[id]=sel;
-  const ok = sel===QS[id].a;
+  data.a[id]=oi;
+  const ok = oi===QS[id].a;
   if(!ok) data.w[id]=true; else delete data.w[id];
   store.save(data);
   vibrate(ok?12:[18,60,18]);
-  renderQuestion(false);
+  renderQuestion();
+  if(data.auto){
+    setTimeout(()=>{
+      if(!session) return;
+      if(session.idx===session.list.length-1) finish();
+      else goto(1);
+    }, 800);
+  }
 }
 $('redo').addEventListener('click', ()=>{
   const id=session.list[session.idx];
   delete data.a[id]; delete data.w[id];
   store.save(data);
-  renderQuestion(false);
+  renderQuestion();
 });
 
 /* ================= 导航 ================= */
@@ -568,19 +632,9 @@ function goto(delta){
     if(delta>0) finish();
     return;
   }
-  const card=$('qcard');
-  card.style.transition='transform .22s var(--ease), opacity .22s';
-  card.style.transform=`translateX(${delta>0?-26:26}px)`; card.style.opacity='0';
-  setTimeout(()=>{
-    session.idx=ni;
-    card.style.transition='none';
-    card.style.transform=`translateX(${delta>0?26:-26}px)`;
-    renderQuestion(true);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      card.style.transition='transform .45s var(--ease), opacity .45s';
-      card.style.transform='none'; card.style.opacity='1';
-    }));
-  }, 210);
+  session.idx = ni;
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 $('btnNext').addEventListener('click', ()=>goto(1));
 $('btnPrev').addEventListener('click', ()=>goto(-1));
@@ -604,19 +658,38 @@ function finish(){
 $('btnAgainWrong').addEventListener('click', ()=>startSession('wrong'));
 $('btnHome').addEventListener('click', ()=>{ session=null; refreshHome(); show('home'); });
 
+/* ================= 收藏 & 自动 ================= */
+$('starBtn').addEventListener('click', ()=>{
+  if(!session) return;
+  const id=session.list[session.idx];
+  data.f[id]=!data.f[id];
+  store.save(data);
+  const b=$('starBtn');
+  b.classList.toggle('on', !!data.f[id]);
+  b.textContent = data.f[id]? '★' : '☆';
+  toast(data.f[id]? '已收藏本题 ⭐' : '已取消收藏');
+});
+$('btnAuto').addEventListener('click', ()=>{
+  data.auto = !data.auto;
+  store.save(data);
+  $('btnAuto').classList.toggle('on', data.auto);
+  toast(data.auto? '自动下一题：开（答完自动跳）' : '自动下一题：关');
+});
+
 /* ================= 答题卡 ================= */
 function openSheet(){
   const g=$('grid'); g.innerHTML='';
-  (session? session.list : QS.map((q,i)=>i)).forEach(id=>{
+  (session? session.list : QS.map((q,i)=>i)).forEach((id,pos)=>{
     const c=document.createElement('div');
     c.className='cell';
     if(answered(id)) c.classList.add(correct(id)?'done-ok':'done-no');
-    if(session && session.idx===session.list.indexOf(id)) c.classList.add('cur');
+    if(data.f[id]) c.classList.add('star');
+    if(session && pos===session.idx) c.classList.add('cur');
     c.textContent=id+1;
     c.addEventListener('click', ()=>{
       if(!session) return;
-      session.idx=session.list.indexOf(id);
-      closeSheet(); renderQuestion(true);
+      session.idx=pos;
+      closeSheet(); renderQuestion();
     });
     g.appendChild(c);
   });
@@ -630,11 +703,13 @@ $('mask').addEventListener('click', closeSheet);
 
 /* ================= 按钮 ================= */
 $('btnGo').addEventListener('click', ()=>startSession('all'));
+$('btnShuffle').addEventListener('click', ()=>startSession('shuffle'));
 $('btnWrong').addEventListener('click', ()=>startSession('wrong'));
+$('btnStar').addEventListener('click', ()=>startSession('star'));
 $('btnRest').addEventListener('click', ()=>startSession('rest'));
 $('btnReset').addEventListener('click', ()=>{
-  if(confirm('确定清空所有刷题进度吗？')){
-    data={a:{},w:{}}; store.save(data);
+  if(confirm('确定清空所有刷题进度吗？（收藏也会清空）')){
+    data={a:{},w:{},f:{},auto:data.auto}; store.save(data);
     toast('已重置'); refreshHome();
   }
 });
@@ -643,12 +718,13 @@ $('btnBack').addEventListener('click', ()=>{ session=null; refreshHome(); show('
 /* 键盘（平板外接键盘） */
 document.addEventListener('keydown', e=>{
   if(!session) return;
-  if(['ArrowRight','ArrowLeft'].includes(e.key)) goto(e.key==='ArrowRight'?1:-1);
+  if(e.key==='ArrowRight') goto(1);
+  if(e.key==='ArrowLeft') goto(-1);
   const k=e.key.toUpperCase();
   if('ABCD'.includes(k) && !curAnswered){
-    const q=QS[session.list[session.idx]];
-    const idx = q.t? (k==='A'?0:k==='B'?1:-1) : LETTERS.indexOf(k);
-    if(idx>=0 && idx<q.o.length) answer(session.list[session.idx], idx);
+    const q=QS[session.list[session.idx]], perm=session.perm[session.list[session.idx]];
+    const d = q.t? (k==='A'?0:k==='B'?1:-1) : LETTERS.indexOf(k);
+    if(d>=0 && d<q.o.length) answer(session.list[session.idx], perm[d]);
   }
 });
 
