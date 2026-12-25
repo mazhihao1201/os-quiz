@@ -569,7 +569,7 @@ function renderQuestion(){
     const b = document.createElement('div');
     b.className = 'opt';
     const letter = q.t? (oi===0?'A':'B') : LETTERS[d];
-    const label  = q.t? (oi===0?'A. 正确':'B. 错误') : LETTERS[d]+'. ';
+    const label  = q.t? (oi===0?'A. ':'B. ') : LETTERS[d]+'. ';
     b.innerHTML = `<span class="key">${letter}</span><span class="ot">${label}${q.o[oi]}</span>`;
     if(chosen!==undefined){
       b.classList.add('locked');
