@@ -561,6 +561,7 @@ if(!data.a || typeof data.a!=='object') data.a = {};
 if(!data.w || typeof data.w!=='object') data.w = {};
 if(!data.f || typeof data.f!=='object') data.f = {};
 if(data.auto === undefined) data.auto = false;
+data.auto = false; // 每次进入默认关闭，避免误开导致答题后瞬间跳题
 
 let session = null;
 let curAnswered = false;
@@ -803,7 +804,7 @@ $('redo').addEventListener('click', ()=>{
   renderQuestion();
 });
 
-/* ================= 翻页（原生合成动画） ================= */
+/* ================= 翻页（无依赖入场动画，永不卡死） ================= */
 function goto(delta){
   if(animating) return;
   const ni = session.idx + delta;
@@ -814,24 +815,17 @@ function goto(delta){
   const stage=$('qstage');
   const dir = delta>0? 1 : -1;
   animating=true;
-  $('btnNext').disabled=true; $('btnPrev').disabled=true;
-  const commit = ()=>{
-    session.idx=ni;
-    if(session.mode==='all'){ data.pos=session.idx; store.save(data); }
-    renderQuestion();
-    const b = anim(stage,
-      [{transform:`translateX(${dir*30}px)`, opacity:0},{transform:'none', opacity:1}],
-      {duration:460, easing:'cubic-bezier(.22,1,.36,1)'});
-    const done = ()=>{
-      animating=false;
-      if(session){ $('btnPrev').disabled = session.idx===0; $('btnNext').disabled=false; }
-    };
-    if(b) b.finished.then(done); else done();
-  };
-  const a = anim(stage,
-    [{transform:`translateX(${dir*-22}px)`, opacity:0}],
-    {duration:140, easing:'ease-in', fill:'forwards'});
-  if(a) a.finished.then(commit); else commit();
+  session.idx=ni;
+  if(session.mode==='all'){ data.pos=session.idx; store.save(data); }
+  renderQuestion();
+  // 纯入场滑入动画：不依赖回调、不留透明尾帧；不支持动画的环境直接显示
+  anim(stage,
+    [{transform:`translateX(${dir*26}px)`, opacity:.15},{transform:'none', opacity:1}],
+    {duration:420, easing:'cubic-bezier(.22,1,.36,1)'});
+  setTimeout(()=>{
+    animating=false;
+    if(session){ $('btnPrev').disabled = session.idx===0; $('btnNext').disabled=false; }
+  }, 320);
 }
 $('btnNext').addEventListener('click', ()=>goto(1));
 $('btnPrev').addEventListener('click', ()=>goto(-1));
