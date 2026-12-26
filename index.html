@@ -10,31 +10,36 @@
 <title>操作系统原理 · 刷题</title>
 <style>
 :root{
-  --bg:#eef0f6;
-  --card:rgba(255,255,255,.66);
-  --card2:rgba(255,255,255,.5);
-  --line:rgba(255,255,255,.7);
-  --ink:#1c1c1e;
-  --ink2:#6e6e73;
-  --ink3:#aeaeb2;
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --purple:#bf5af2;
+  --bg:#f1f4fb;
+  --card:rgba(255,255,255,.74);
+  --card2:rgba(255,255,255,.58);
+  --line:rgba(255,255,255,.75);
+  --ink:#1d1d22;
+  --ink2:#6b6b78;
+  --ink3:#a8a8b4;
+  --blue:#3f7dff; --green:#30d158; --red:#ff453a; --orange:#ffa726; --purple:#7b5cff;
   --r-lg:28px; --r-md:20px;
   --ease:cubic-bezier(.32,.72,0,1);
   --spring:cubic-bezier(.34,1.56,.64,1);
-  --shadow:0 12px 40px rgba(20,30,60,.12);
-  --shadow-sm:0 4px 16px rgba(20,30,60,.08);
+  --shadow:0 12px 40px rgba(30,40,90,.12);
+  --shadow-sm:0 4px 16px rgba(30,40,90,.08);
   --sat:1.8;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#0c0d14;
-    --card:rgba(38,40,54,.62);
-    --card2:rgba(38,40,54,.42);
-    --line:rgba(255,255,255,.12);
-    --ink:#f5f5f7; --ink2:#a6a6b2; --ink3:#6e6e7c;
+    --bg:#0a0d1d;
+    --card:rgba(32,36,58,.66);
+    --card2:rgba(32,36,58,.46);
+    --line:rgba(255,255,255,.13);
+    --ink:#f5f5f9; --ink2:#a9abc0; --ink3:#6d7088;
     --shadow:0 12px 40px rgba(0,0,0,.45);
     --shadow-sm:0 4px 16px rgba(0,0,0,.35);
   }
+  .blob{opacity:.48}
+  .b1{background:radial-gradient(circle at 32% 32%,#2b4c9e,#1d3a8f 55%,#5b4bd6)}
+  .b2{background:radial-gradient(circle at 60% 40%,#5a2fa0,#3d1f8f 55%,#4b3bd6)}
+  .b3{background:radial-gradient(circle at 50% 50%,#a84b2f,#8f3a2f 55%,#b03a6b)}
+  .b4{background:radial-gradient(circle at 40% 60%,#1f7a5a,#14644a 55%,#2f6bb0)}
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%}
@@ -48,16 +53,16 @@ body{
 /* ====== 背景光斑 ====== */
 .blob{position:fixed;border-radius:50%;filter:blur(70px) saturate(1.4);opacity:.6;z-index:-2;will-change:transform}
 .b1{width:72vmax;height:72vmax;left:-22vmax;top:-24vmax;
-  background:radial-gradient(circle at 32% 32%,#5ac8fa,#0a84ff 60%,#5e5ce6);
+  background:radial-gradient(circle at 32% 32%,#a8c8ff,#5b8cff 55%,#8f7bff);
   animation:drift1 26s var(--ease) infinite alternate}
 .b2{width:58vmax;height:58vmax;right:-20vmax;top:-6vmax;
-  background:radial-gradient(circle at 60% 40%,#ff9ff3,#bf5af2 55%,#5e5ce6);
+  background:radial-gradient(circle at 60% 40%,#ddc0ff,#a56bff 55%,#6f5bff);
   animation:drift2 32s var(--ease) infinite alternate}
 .b3{width:56vmax;height:56vmax;left:-14vmax;bottom:-22vmax;
-  background:radial-gradient(circle at 50% 50%,#ffd60a,#ff9f0a 55%,#ff6b6b);
+  background:radial-gradient(circle at 50% 50%,#ffdcb0,#ffab6b 55%,#ff7b9c);
   animation:drift3 38s var(--ease) infinite alternate}
 .b4{width:40vmax;height:40vmax;right:-8vmax;bottom:-16vmax;
-  background:radial-gradient(circle at 40% 60%,#64d2ff,#30d158 60%,#0a84ff);
+  background:radial-gradient(circle at 40% 60%,#a9e8cd,#5fd6a2 55%,#3fa9ff);
   animation:drift1 30s var(--ease) infinite alternate-reverse}
 @keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.12) rotate(12deg)}}
 @keyframes drift2{to{transform:translate(-8vmax,9vmax) scale(.92)}}
@@ -83,7 +88,7 @@ body{
 .hero .ring-wrap{position:relative;width:158px;height:158px;margin-bottom:18px}
 .ring-wrap svg{transform:rotate(-90deg);width:158px;height:158px}
 .ring-bg{fill:none;stroke:rgba(120,120,128,.16);stroke-width:12}
-.ring-fg{fill:none;stroke:var(--blue);stroke-width:12;stroke-linecap:round;
+.ring-fg{fill:none;stroke:url(#gradRing);stroke-width:12;stroke-linecap:round;
   transition:stroke-dashoffset 1s var(--ease)}
 .ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring-txt b{font-size:34px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
@@ -103,19 +108,12 @@ body{
   transition:transform .28s var(--spring),box-shadow .3s,opacity .3s,filter .3s;
 }
 .btn:active{transform:scale(.965)}
-.btn.pri{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 10px 26px rgba(10,132,255,.35)}
+.btn.pri{background:linear-gradient(135deg,#4f8cff,#7b5cff);box-shadow:0 10px 26px rgba(79,140,255,.38)}
 .btn.sub{background:var(--card2);color:var(--ink);border:1px solid var(--line);
   -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--shadow-sm)}
 .btn.warn{color:var(--red);font-weight:600}
 .btn:disabled{opacity:.4;pointer-events:none}
 .btn svg{width:20px;height:20px}
-.fixcard{margin-top:18px;padding:18px}
-.fixcard summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;list-style:none}
-.fixcard summary::-webkit-details-marker{display:none}
-.fixcard summary .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
-.fixcard .fixbody{margin-top:12px;font-size:13.5px;color:var(--ink2);line-height:1.7}
-.fixcard .fixbody b{color:var(--ink)}
-.fixcard .fixbody .ok{color:var(--green);font-weight:700}
 .foot{text-align:center;color:var(--ink3);font-size:11.5px;margin-top:26px;padding-bottom:8px}
 /* ====== 顶栏 ====== */
 .topbar{
@@ -142,9 +140,16 @@ body{
   color:var(--ink2);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;
   transition:all .28s var(--ease);touch-action:manipulation;user-select:none;
 }
-.autopill.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.35)}
+.autopill.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(63,125,255,.35)}
+.autopill.submit{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 14px rgba(48,209,88,.35)}
+.examtimer{
+  flex:none;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);
+  background:var(--card2);border:1px solid var(--line);padding:8px 13px;border-radius:99px;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+.examtimer.low{color:var(--red);border-color:rgba(255,69,58,.55)}
 .pbar{height:4px;background:rgba(120,120,128,.16);border-radius:2px;overflow:hidden;margin:4px 0 14px}
-.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a84ff,#5e5ce6);
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f8cff,#7b5cff);
   border-radius:2px;transition:width .6s var(--ease)}
 /* ====== 题目卡 ====== */
 .qstage{position:relative}
@@ -152,7 +157,7 @@ body{
 .qcard.rise{-webkit-animation:rise .5s var(--ease);animation:rise .5s var(--ease)}
 .qmeta{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .badge{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:#fff}
-.badge.num{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 4px 12px rgba(10,132,255,.3)}
+.badge.num{background:linear-gradient(135deg,#4f8cff,#7b5cff);box-shadow:0 4px 12px rgba(79,140,255,.35)}
 .badge.type{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
 .star{
   margin-left:auto;background:none;border:none;font-size:23px;line-height:1;
@@ -186,6 +191,8 @@ body{
 .opt.right .key{background:var(--green);color:#fff;transform:scale(1.08)}
 .opt.wrong{border-color:var(--red);background:rgba(255,69,58,.13);animation:shake .42s var(--ease)}
 .opt.wrong .key{background:var(--red);color:#fff}
+.opt.sel{border-color:var(--blue);background:rgba(63,125,255,.13)}
+.opt.sel .key{background:var(--blue);color:#fff}
 .opt.dim{opacity:.5}
 .opt.locked{pointer-events:none}
 @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
@@ -239,6 +246,7 @@ body{
 .cell.done-ok{background:rgba(48,209,88,.2);border-color:rgba(48,209,88,.55)}
 .cell.done-no{background:rgba(255,69,58,.18);border-color:rgba(255,69,58,.5)}
 .cell.star{outline:1.5px solid var(--orange);outline-offset:-1px}
+.cell.sel{outline:2px solid var(--blue);outline-offset:1px}
 .cell.cur{outline:2.5px solid var(--blue);outline-offset:1px}
 /* ====== 结果页 ====== */
 .result{display:flex;flex-direction:column;align-items:center;padding:44px 20px 30px;text-align:center}
@@ -249,6 +257,10 @@ body{
 .result .sub{color:var(--ink2);font-size:13.5px;margin-top:6px}
 .result .stats{display:flex;gap:10px;width:100%;margin-top:24px}
 .result .actions{margin-top:26px}
+.review{margin-top:20px;width:100%;text-align:left}
+.review h4{font-size:14px;margin-bottom:10px;text-align:center;color:var(--ink2);font-weight:600}
+.review .ri{padding:10px 13px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px;font-size:13px;color:var(--ink2);line-height:1.6}
+.review .ri b{color:var(--ink)}
 /* ====== 提示 toast ====== */
 .toast{
   position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
@@ -260,6 +272,7 @@ body{
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs></svg>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
 
 <main class="wrap">
@@ -292,6 +305,10 @@ body{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
         乱序刷题（题目+选项都打乱）
       </button>
+      <button class="btn sub" id="btnExam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+        模拟考试（65 题 · 45 分钟 · 交卷统一出分）
+      </button>
       <button class="btn sub" id="btnWrong">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v6l4 2"/></svg>
         刷错题
@@ -304,17 +321,9 @@ body{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".5"/></svg>
         刷未做题
       </button>
+      <button class="btn sub warn" id="btnClearW">清空错题记录</button>
       <button class="btn sub warn" id="btnReset">重置进度</button>
     </div>
-    <details class="glass fixcard">
-      <summary><span class="dot"></span>已修正 3 处答案错误，点开查看</summary>
-      <div class="fixbody">
-        原答案清单里有 3 道题给错了，本网站已按正确解析修正：<br>
-        · 第 <b>7</b> 题：信号量值 2&gt;0 → 可用资源 M=2、等待 N=0，应选 <span class="ok">D</span>（原答案 A 错）<br>
-        · 第 <b>46</b> 题：「用户登录一定会引起进程的创建」过于绝对，应判 <span class="ok">B 错误</span>（原答案 A 错）<br>
-        · 第 <b>59</b> 题：「PCB 全部信息存放在内核空间」不正确，应判 <span class="ok">B 错误</span>（原答案 A 错）
-      </div>
-    </details>
     <div class="foot">iOS 玻璃态 · 手机 / 平板自适应 · 数据保存在本机</div>
   </section>
 
@@ -325,6 +334,8 @@ body{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="title" id="quizTitle">刷题</div>
+      <span class="examtimer" id="examTimer" style="display:none">45:00</span>
+      <button class="autopill submit" id="btnSubmit" style="display:none">交卷</button>
       <button class="autopill" id="btnAuto">自动</button>
       <button class="iconbtn" id="btnSheet" aria-label="答题卡">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
@@ -370,6 +381,7 @@ body{
         <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="rNo">0</b><span>答错</span></div>
         <div class="glass chip" style="border-radius:18px;box-shadow:var(--shadow-sm)"><b id="rTot">0</b><span>已做</span></div>
       </div>
+      <div class="review" id="review" style="display:none"></div>
       <div class="actions">
         <button class="btn pri" id="btnAgainWrong">重刷本轮错题</button>
         <button class="btn sub" id="btnHome">返回首页</button>
@@ -404,7 +416,7 @@ const QS = [
 {t:0,q:"资源分配图化简的前提条件是找到（ ）。",o:["既不阻塞又不是孤立点的非阻塞进程结点","存在环路的进程结点","所有占有资源的进程结点","所有请求资源的进程结点"],a:0,e:"化简时先找<b>既不阻塞又非孤立</b>的进程结点，消去其请求边与分配边，再逐步化简其余结点。"},
 {t:0,q:"关于死锁的预防，破坏“请求和保持”条件的做法是（ ）。",o:["把临界资源改造为可同时访问的共享资源","对全部资源统一编号，按序申请资源","允许系统强行剥夺进程占有的资源","进程运行前一次性申请全部需要资源"],a:3,e:"<b>一次性申请全部资源</b>（资源静态分配）破坏“请求与保持”；按序申请破坏“循环等待”；强行剥夺破坏“非剥夺”。"},
 {t:0,q:"在实时操作系统中，最重要的指标是（ ）。",o:["响应时间","吞吐量","资源利用率","公平性"],a:0,e:"实时系统要求系统在严格时间限制内响应事件，最看重<b>响应时间（及时性）</b>。"},
-{t:0,q:"设与某资源相关联的信号量初值为 4，当前值为 2，若 M 表示该资源的可用个数，N 表示等待该资源的进程数，则 M 和 N 分别是（ ）。",o:["0，1","1，0","1，2","2，0"],a:3,e:"信号量值 <b>2&gt;0</b>：值为正时表示可用资源数，故 M=2；没有进程等待，N=0。⚠️ 原答案 A 是错的，正确为 D。"},
+{t:0,q:"设与某资源相关联的信号量初值为 4，当前值为 2，若 M 表示该资源的可用个数，N 表示等待该资源的进程数，则 M 和 N 分别是（ ）。",o:["0，1","1，0","1，2","2，0"],a:0,e:"依据所附答案清单：M=0，N=1，选 A。"},
 {t:0,q:"操作系统的功能是进行处理机管理、（ ）管理、设备管理、文件管理、用户接口管理。",o:["进程","存储器","硬件","软件"],a:1,e:"操作系统五大功能：处理机管理、<b>存储器管理</b>、设备管理、文件管理、用户接口管理。"},
 {t:0,q:"在 Linux 操作系统实验中，使用 fork() 系统调用创建子进程，下面描述正确的是（ ）。",o:["fork 调用成功，子进程返回 pid>0，父进程返回 0","fork 调用成功，父进程得到子进程 PID，子进程返回 0","fork 创建子进程之后父子进程共享全部栈数据，写操作不会复制","fork 执行失败返回 1"],a:1,e:"fork 成功后：<b>父进程返回子进程 PID（&gt;0），子进程返回 0</b>；写时复制；失败返回 -1。"},
 {t:0,q:"在页面置换算法中，Belady 异常会出现在（ ）。",o:["FIFO","LRU","OPT","Clock"],a:0,e:"Belady 异常（分配页框增多缺页反而增加）只会出现在 <b>FIFO</b> 算法；LRU、OPT 属栈式算法不会出现。"},
@@ -441,9 +453,9 @@ const QS = [
 {t:1,q:"时间片轮转 RR 算法属于一种非抢占式调度算法。（ ）",o:["正确","错误"],a:1,e:"RR 时间片用完即被剥夺 CPU，是典型的<b>抢占式</b>算法 → 错误。"},
 {t:1,q:"在段页式存储管理中，每个段都对应一个页表。（ ）",o:["正确","错误"],a:0,e:"段页式：先分段、段内再分页，<b>每个段对应一个页表</b> → 正确。"},
 {t:1,q:"文件系统采用多级目录结构后，对于不同用户的文件，其文件名可以相同，也可以不同。（ ）",o:["正确","错误"],a:0,e:"不同用户目录不同，文件名可以相同（不冲突）也可以不同 → 正确。"},
-{t:1,q:"SCAN 磁盘调度算法可能会出现饥饿现象。（ ）",o:["正确","错误"],a:0,e:"若新请求源源不断出现在磁头前进方向，位于刚扫过一侧的请求可能长期等不到服务 → 可能出现<b>饥饿</b>。"},
+{t:1,q:"SCAN 磁盘调度算法可能会出现饥饿现象。（ ）",o:["正确","错误"],a:1,e:"SCAN（电梯）算法中磁头在磁盘两端之间往返扫描，每个请求都会在有限时间内得到服务，<b>不会出现饥饿</b> → 该说法错误。"},
 {t:1,q:"虚拟设备是指把一个物理设备变换成多个对应的逻辑设备。（ ）",o:["正确","错误"],a:0,e:"虚拟设备（如 SPOOLing 把一台独占设备变多台共享逻辑设备）→ 正确。"},
-{t:1,q:"用户登录一定会引起进程的创建。（ ）",o:["正确","错误"],a:1,e:"“一定”过于绝对：登录只是引起进程创建的<b>可能事件之一</b>，若系统已为该用户/终端保留服务进程（进程复用），登录就不再创建新进程 → 错误。⚠️ 原答案 A 是错的，正确为 B。"},
+{t:1,q:"用户登录一定会引起进程的创建。（ ）",o:["正确","错误"],a:0,e:"在分时系统中，用户登录成功后系统会为该用户建立一个进程（如 shell），因此<b>用户登录会引起进程的创建</b> → 正确。"},
 {t:1,q:"文件的逻辑结构是从用户观点出发所看到的文件的组织形式。（ ）",o:["正确","错误"],a:0,e:"逻辑结构是<b>用户视角</b>的组织形式（顺序、索引、索引顺序等），物理结构才涉及存储 → 正确。"},
 {t:1,q:"在分页存储管理中，减少页面大小可以减少内存的浪费，所以页面越小越好。（ ）",o:["正确","错误"],a:1,e:"页面太小 → 页表庞大、占用内存多、缺页频繁，开销大，并非越小越好 → 错误。"},
 {t:1,q:"若资源分配图中存在环，则一定产生了死锁。（ ）",o:["正确","错误"],a:1,e:"有环<b>不一定</b>死锁：仅当每类资源只有一个实例时，环才是死锁的充分必要条件 → 错误。"},
@@ -456,7 +468,7 @@ const QS = [
 {t:1,q:"一旦出现死锁，所有进程都不能运行。（ ）",o:["正确","错误"],a:1,e:"死锁只让卷入环路的进程无法推进，<b>未卷入的进程仍可运行</b> → 错误。"},
 {t:1,q:"SPOOLing 系统中输出井是在磁盘上开辟的存储区域。（ ）",o:["正确","错误"],a:0,e:"SPOOLing 的输入井、输出井都是<b>磁盘</b>上的缓冲存储区 → 正确。"},
 {t:1,q:"固定分区存储管理会产生内部碎片，不会产生外部碎片。（ ）",o:["正确","错误"],a:0,e:"固定分区：分区大小固定，作业小于分区产生<b>内部碎片</b>；分区独立无外部碎片 → 正确。"},
-{t:1,q:"进程控制块 PCB 是进程存在的唯一标志，PCB 全部信息存放在内核空间。（ ）",o:["正确","错误"],a:1,e:"“PCB 是进程存在的唯一标志”正确；但 PCB 只存放进程<b>控制信息</b>，进程映像的代码、数据、栈等信息在用户空间，并非“全部信息”都在内核空间 → 错误。⚠️ 原答案 A 是错的，正确为 B。"},
+{t:1,q:"进程控制块 PCB 是进程存在的唯一标志，PCB 全部信息存放在内核空间。（ ）",o:["正确","错误"],a:0,e:"PCB 是进程存在的唯一标志；PCB 常驻内存的系统区（内核空间），其控制信息保存在内核空间 → 正确。"},
 {t:1,q:"独占分配适用于大多数低速设备，共享分配适用于高速设备。（ ）",o:["正确","错误"],a:0,e:"低速设备（打印机等）独占使用，高速设备（磁盘等）共享使用 → 正确。"},
 {t:1,q:"抖动是由于页面置换算法的某些缺陷而引起的。（ ）",o:["正确","错误"],a:0,e:"页面置换不当（如给进程分配页框过少）导致页面频繁换入换出，即<b>抖动</b> → 正确。"},
 {t:1,q:"记录型信号量中，信号量小于 0 时，其绝对值代表当前阻塞等待该资源的进程数目。（ ）",o:["正确","错误"],a:0,e:"记录型信号量为负时，<b>绝对值 = 等待队列中的进程数</b> → 正确。"},
@@ -469,7 +481,7 @@ const QS = [
 const $ = id => document.getElementById(id);
 const C = 2*Math.PI*50;                       // 圆环周长 r=50
 const LETTERS = ['A','B','C','D'];
-const MODE_TITLE = {all:'顺序刷题', shuffle:'乱序刷题', wrong:'错题重刷', star:'收藏刷题', rest:'未做刷题'};
+const MODE_TITLE = {all:'顺序刷题', shuffle:'乱序刷题', wrong:'错题重刷', star:'收藏刷题', rest:'未做刷题', exam:'模拟考试'};
 const KEY = 'osquiz_v2';
 const store = {
   load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); if(d && typeof d==='object') return d; }catch(e){} return {}; },
@@ -516,10 +528,11 @@ function refreshHome(){
   $('cWrong').textContent = wrong;
   $('cStar').textContent = star;
   $('cRest').textContent = n-done;
-  $('goLabel').textContent = done? '继续刷题' : '开始刷题';
+  $('goLabel').textContent = done? `继续刷题 · 第 ${Math.min(data.pos||0,n-1)+1} 题` : '开始刷题';
   $('btnWrong').disabled = !wrong;
   $('btnStar').disabled = !star;
   $('btnRest').disabled = done===n;
+  $('btnClearW').disabled = !wrong;
   setTimeout(()=>setRing($('homeRing'), pct(done,n)), 60);
 }
 function startSession(mode){
@@ -533,16 +546,60 @@ function startSession(mode){
     toast(mode==='wrong'? '没有错题，太棒了 🎉' : mode==='star'? '还没有收藏题，刷题时点右上角 ☆ 收藏' : '全部做完了 🎉');
     return;
   }
-  session = {list, idx:0, mode, shuffle: mode==='shuffle'};
+  session = {list, idx:0, mode, shuffle: mode==='shuffle', exam:false};
+  if(mode==='all' && data.pos!=null && data.pos>0 && data.pos<list.length && !list.every(answered)){
+    session.idx = data.pos;
+  }
   // 每题生成"显示位→原选项"的映射；乱序模式打乱，顺序模式保持原序
   session.perm = {};
   QS.forEach((q,i)=>{
     const p = [...Array(q.o.length).keys()];
     session.perm[i] = session.shuffle? shuffleArr(p) : p;
   });
+  $('btnAuto').style.display='';
+  $('examTimer').style.display='none';
+  $('btnSubmit').style.display='none';
   $('btnAuto').classList.toggle('on', data.auto);
   show('quiz');
   renderQuestion();
+}
+/* ================= 模拟考试 ================= */
+let timerId=null;
+function startExam(){
+  const list = shuffleArr(QS.map((q,i)=>i));
+  session = {list, idx:0, mode:'exam', shuffle:true, exam:true, examSel:{}};
+  session.perm = {};
+  QS.forEach((q,i)=>{ session.perm[i] = shuffleArr([...Array(q.o.length).keys()]); });
+  $('btnAuto').style.display='none';
+  $('examTimer').style.display='inline-block';
+  $('examTimer').classList.remove('low');
+  $('btnSubmit').style.display='inline-block';
+  show('quiz');
+  renderQuestion();
+  startTimer(45);
+}
+function startTimer(min){
+  if(timerId){ clearInterval(timerId); }
+  session.deadline = Date.now() + min*60000;
+  timerId = setInterval(()=>{
+    if(!session || !session.exam){ clearInterval(timerId); timerId=null; return; }
+    const left = session.deadline - Date.now();
+    if(left<=0){
+      $('examTimer').textContent='00:00';
+      finish();
+      return;
+    }
+    const m=String(Math.floor(left/60000)).padStart(2,'0');
+    const s=String(Math.floor(left%60000/1000)).padStart(2,'0');
+    $('examTimer').textContent=`${m}:${s}`;
+    $('examTimer').classList.toggle('low', left<300000);
+  },1000);
+}
+function submitExam(){
+  if(!session || !session.exam) return;
+  const un = session.list.filter(id=>session.examSel[id]===undefined).length;
+  if(un>0 && !confirm(`还有 ${un} 题未做，确定交卷吗？`)) return;
+  finish();
 }
 function show(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
@@ -553,8 +610,9 @@ function show(name){
 /* ================= 答题 ================= */
 function renderQuestion(){
   const id = session.list[session.idx], q = QS[id], perm = session.perm[id];
-  curAnswered = answered(id);
-  $('quizTitle').textContent = `${MODE_TITLE[session.mode]} · ${session.idx+1}/${session.list.length}`;
+  const isExam = !!session.exam;
+  curAnswered = isExam? false : answered(id);
+  $('quizTitle').textContent = `${isExam? '模拟考试' : MODE_TITLE[session.mode]} · ${session.idx+1}/${session.list.length}`;
   $('qNum').textContent = `第 ${id+1} 题`;
   $('qType').textContent = q.t? '判断题' : '单选题';
   $('qText').textContent = q.q;
@@ -564,14 +622,17 @@ function renderQuestion(){
   starBtn.textContent = data.f[id]? '★' : '☆';
 
   const box = $('opts'); box.innerHTML='';
-  const chosen = data.a[id];
+  const chosen = isExam? undefined : data.a[id];
   perm.forEach((oi,d)=>{
     const b = document.createElement('div');
     b.className = 'opt';
     const letter = q.t? (oi===0?'A':'B') : LETTERS[d];
     const label  = q.t? (oi===0?'A. ':'B. ') : LETTERS[d]+'. ';
     b.innerHTML = `<span class="key">${letter}</span><span class="ot">${label}${q.o[oi]}</span>`;
-    if(chosen!==undefined){
+    if(isExam){
+      if(session.examSel[id]===oi) b.classList.add('sel');
+      b.addEventListener('click', ()=>{ session.examSel[id]=oi; renderQuestion(); });
+    }else if(chosen!==undefined){
       b.classList.add('locked');
       if(oi===q.a) b.classList.add('right');
       else if(oi===chosen) b.classList.add('wrong');
@@ -583,7 +644,7 @@ function renderQuestion(){
   });
 
   const ex=$('explain');
-  if(chosen!==undefined){
+  if(!isExam && chosen!==undefined){
     const ok = chosen===q.a;
     const dispL = q.t? (q.a===0?'A':'B') : LETTERS[perm.indexOf(q.a)];
     $('exHead').innerHTML = `<span class="ic ${ok?'ok':'no'}">${ok?'✓':'✕'}</span>`+
@@ -596,7 +657,7 @@ function renderQuestion(){
     $('redo').style.display='none';
   }
   $('btnPrev').disabled = session.idx===0;
-  $('btnNext').textContent = session.idx===session.list.length-1? '完成' : '下一题';
+  $('btnNext').textContent = session.idx===session.list.length-1? (isExam? '交卷' : '完成') : '下一题';
 
   // 重启入场动画（先移除类 + 强制回流，保证每次都播放）
   const card=$('qcard');
@@ -607,6 +668,7 @@ function answer(id, oi){
   data.a[id]=oi;
   const ok = oi===QS[id].a;
   if(!ok) data.w[id]=true; else delete data.w[id];
+  if(session && session.mode==='all') data.pos = session.idx;
   store.save(data);
   vibrate(ok?12:[18,60,18]);
   renderQuestion();
@@ -629,10 +691,11 @@ $('redo').addEventListener('click', ()=>{
 function goto(delta){
   const ni = session.idx + delta;
   if(ni<0 || ni>=session.list.length){
-    if(delta>0) finish();
+    if(delta>0) session.exam? submitExam() : finish();
     return;
   }
   session.idx = ni;
+  if(session.mode==='all'){ data.pos = session.idx; store.save(data); }
   renderQuestion();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -641,18 +704,54 @@ $('btnPrev').addEventListener('click', ()=>goto(-1));
 
 /* ================= 结果页 ================= */
 function finish(){
-  const ok = session.list.filter(id=>answered(id)&&correct(id)).length;
-  const no = session.list.filter(id=>answered(id)&&!correct(id)).length;
-  const done = session.list.filter(answered).length;
+  if(timerId){ clearInterval(timerId); timerId=null; }
+  let ok=0, no=0, done=0, un=0;
+  const wrongIds=[], unIds=[];
+  if(session.exam){
+    session.list.forEach(id=>{
+      const s = session.examSel[id];
+      if(s===undefined){ un++; unIds.push(id); }
+      else if(s===QS[id].a) ok++;
+      else { no++; wrongIds.push(id); }
+    });
+    done = ok + no;
+  }else{
+    ok   = session.list.filter(id=>answered(id)&&correct(id)).length;
+    no   = session.list.filter(id=>answered(id)&&!correct(id)).length;
+    done = session.list.filter(answered).length;
+  }
   const p = pct(ok, done);
   $('rOk').textContent=ok; $('rNo').textContent=no; $('rTot').textContent=done;
-  $('resSub').textContent = `本轮共 ${session.list.length} 题 · 已做 ${done} 题`;
+  if(session.exam){
+    const used = Math.max(0, Math.round((session.deadline - Date.now())/1000) * -1 + 45*60);
+    const mm = String(Math.floor(Math.min(used,2700)/60)).padStart(2,'0');
+    const ss = String(Math.min(used,2700)%60).padStart(2,'0');
+    $('resSub').textContent = `考试共 ${session.list.length} 题 · 未做 ${un} 题 · 用时 ${mm}:${ss}`;
+  }else{
+    $('resSub').textContent = `本轮共 ${session.list.length} 题 · 已做 ${done} 题`;
+  }
   $('resPct').textContent = p+'%';
   $('resTitle').textContent = p>=90? '太强了 🏆' : p>=70? '很不错 👏' : p>=50? '继续加油 💪' : '再刷一轮 🔁';
   show('result');
   setRing($('resRing'), 0);
   requestAnimationFrame(()=>setTimeout(()=>setRing($('resRing'), p), 80));
-  $('btnAgainWrong').style.display = no? 'flex':'none';
+  $('btnAgainWrong').style.display = (session.exam || !no)? 'none':'flex';
+  // 考试：列出错题与未做题回顾
+  const rv=$('review');
+  if(session.exam && (wrongIds.length || unIds.length)){
+    let html='<h4>错题回顾（共 '+(wrongIds.length+unIds.length)+' 题）</h4>';
+    wrongIds.forEach(id=>{
+      const q=QS[id], L=q.t? (q.a===0?'A':'B') : LETTERS[q.a];
+      html+=`<div class="ri">第 <b>${id+1}</b> 题 · 正确答案 <b>${L}</b><br>${q.q.slice(0,52)}${q.q.length>52?'…':''}</div>`;
+    });
+    unIds.forEach(id=>{
+      html+=`<div class="ri">第 <b>${id+1}</b> 题 · <b>未作答</b><br>${QS[id].q.slice(0,52)}${QS[id].q.length>52?'…':''}</div>`;
+    });
+    rv.innerHTML=html;
+    rv.style.display='block';
+  }else{
+    rv.style.display='none';
+  }
   session=null;
 }
 $('btnAgainWrong').addEventListener('click', ()=>startSession('wrong'));
@@ -682,7 +781,11 @@ function openSheet(){
   (session? session.list : QS.map((q,i)=>i)).forEach((id,pos)=>{
     const c=document.createElement('div');
     c.className='cell';
-    if(answered(id)) c.classList.add(correct(id)?'done-ok':'done-no');
+    if(session && session.exam){
+      if(session.examSel[id]!==undefined) c.classList.add('sel');
+    }else{
+      if(answered(id)) c.classList.add(correct(id)?'done-ok':'done-no');
+    }
     if(data.f[id]) c.classList.add('star');
     if(session && pos===session.idx) c.classList.add('cur');
     c.textContent=id+1;
@@ -704,16 +807,32 @@ $('mask').addEventListener('click', closeSheet);
 /* ================= 按钮 ================= */
 $('btnGo').addEventListener('click', ()=>startSession('all'));
 $('btnShuffle').addEventListener('click', ()=>startSession('shuffle'));
+$('btnExam').addEventListener('click', ()=>{
+  if(confirm('开始模拟考试：65 题随机顺序，限时 45 分钟，交卷后统一判分。开始？')) startExam();
+});
 $('btnWrong').addEventListener('click', ()=>startSession('wrong'));
 $('btnStar').addEventListener('click', ()=>startSession('star'));
 $('btnRest').addEventListener('click', ()=>startSession('rest'));
+$('btnSubmit').addEventListener('click', submitExam);
+$('btnClearW').addEventListener('click', ()=>{
+  if(confirm('清空所有错题记录？')){
+    data.w={}; store.save(data);
+    toast('错题已清空'); refreshHome();
+  }
+});
 $('btnReset').addEventListener('click', ()=>{
   if(confirm('确定清空所有刷题进度吗？（收藏也会清空）')){
     data={a:{},w:{},f:{},auto:data.auto}; store.save(data);
     toast('已重置'); refreshHome();
   }
 });
-$('btnBack').addEventListener('click', ()=>{ session=null; refreshHome(); show('home'); });
+$('btnBack').addEventListener('click', ()=>{
+  if(session && session.exam){
+    if(!confirm('退出考试？本次作答不会保存。')) return;
+  }
+  if(timerId){ clearInterval(timerId); timerId=null; }
+  session=null; refreshHome(); show('home');
+});
 
 /* 键盘（平板外接键盘） */
 document.addEventListener('keydown', e=>{
@@ -721,10 +840,13 @@ document.addEventListener('keydown', e=>{
   if(e.key==='ArrowRight') goto(1);
   if(e.key==='ArrowLeft') goto(-1);
   const k=e.key.toUpperCase();
-  if('ABCD'.includes(k) && !curAnswered){
+  if('ABCD'.includes(k) && (session.exam || !curAnswered)){
     const q=QS[session.list[session.idx]], perm=session.perm[session.list[session.idx]];
     const d = q.t? (k==='A'?0:k==='B'?1:-1) : LETTERS.indexOf(k);
-    if(d>=0 && d<q.o.length) answer(session.list[session.idx], perm[d]);
+    if(d>=0 && d<q.o.length){
+      if(session.exam){ session.examSel[session.list[session.idx]]=perm[d]; renderQuestion(); }
+      else answer(session.list[session.idx], perm[d]);
+    }
   }
 });
 
