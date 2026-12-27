@@ -385,6 +385,16 @@ body{
     <div class="glass group" style="margin-top:16px">
       <button class="row danger center" id="btnReset">重置全部进度</button>
     </div>
+
+    <div class="section-label">成绩</div>
+    <div class="glass group">
+      <button class="row hasicon" id="btnHist">
+        <span class="ricon" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg></span>
+        <span class="rt">成绩记录<span class="rsub">每次顺序 / 乱序 / 考试的得分与用时</span></span>
+        <span class="badge" id="badgeHist" style="background:rgba(120,120,128,.5)">0</span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
     <p style="text-align:center;color:var(--ink3);font-size:12px;margin:26px 0 8px">iOS 玻璃态 · 手机 / 平板自适应</p>
   </section>
 
@@ -399,6 +409,7 @@ body{
         <div class="navtimer" id="examTimer" style="display:none">45:00</div>
       </div>
       <div class="navright">
+        <button class="navtext" id="btnRestart" style="display:none">重开</button>
         <button class="navbtn" id="btnSheet" aria-label="答题卡">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         </button>
@@ -434,6 +445,27 @@ body{
     </div>
   </section>
 
+  <!-- ===== 成绩记录 ===== -->
+  <section id="hist" class="screen hidden">
+    <div class="navbar">
+      <button class="navbtn" id="btnHistBack" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="navcenter"><div class="navtitle">成绩记录</div></div>
+      <div class="navright"></div>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="glass stat"><b id="hCount">0</b><span>总次数</span></div>
+      <div class="glass stat"><b id="hAvg">—</b><span>平均分</span></div>
+      <div class="glass stat"><b id="hBest">—</b><span>最高分</span></div>
+    </div>
+    <div class="section-label">历史成绩（一题一分）</div>
+    <div class="glass group" id="histList"></div>
+    <div class="glass group" style="margin-top:16px">
+      <button class="row danger center" id="btnClearHist">清空成绩记录</button>
+    </div>
+  </section>
+
   <!-- ===== 结果 ===== -->
   <section id="result" class="screen hidden">
     <div class="glass result">
@@ -446,6 +478,7 @@ body{
       </div>
       <h1 id="resTitle">本轮完成 🎉</h1>
       <p class="sub" id="resSub"></p>
+      <p class="sub" id="resSaved" style="display:none;color:var(--green)">✓ 本轮成绩已保存到成绩记录</p>
       <div class="stats">
         <div class="glass stat"><b id="rOk">0</b><span>答对</span></div>
         <div class="glass stat"><b id="rNo">0</b><span>答错</span></div>
@@ -551,24 +584,41 @@ const $ = id => document.getElementById(id);
 const C = 2*Math.PI*52;
 const LETTERS = ['A','B','C','D'];
 const MODE_TITLE = {all:'顺序刷题', shuffle:'乱序刷题', wrong:'错题重刷', star:'收藏刷题', rest:'未做刷题', exam:'模拟考试'};
+const MODE_KEY = {all:'seq', shuffle:'rand', exam:'exam'};
+const H_ICON = {
+  seq:'<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+  rand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>',
+  exam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>'
+};
 const KEY = 'osquiz_v2';
 const store = {
   load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); if(d && typeof d==='object') return d; }catch(e){} return {}; },
   save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
 };
 let data = store.load();
-if(!data.a || typeof data.a!=='object') data.a = {};
+// 旧数据迁移：把老版本"已答记录"并入顺序轮
+if(data.a && typeof data.a==='object' && !data.seq){
+  data.seq = {a:data.a, pos:(data.pos||0), t0:Date.now(), acc:0};
+}
+if(!data.seq || !data.seq.a || typeof data.seq.a!=='object') data.seq = {a:{}, pos:0, t0:Date.now(), acc:0};
 if(!data.w || typeof data.w!=='object') data.w = {};
 if(!data.f || typeof data.f!=='object') data.f = {};
-if(data.auto === undefined) data.auto = false;
-data.auto = false; // 每次进入默认关闭，避免误开导致答题后瞬间跳题
+if(!Array.isArray(data.hist)) data.hist = [];
+data.auto = false;
 
 let session = null;
 let curAnswered = false;
 let animating = false;
+let timerId = null;
 
-const answered = id => data.a[id] !== undefined;
-const correct  = id => data.a[id] === QS[id].a;
+/* 当前会话的答案来源：顺序/未做直接引用 data.seq.a，乱序/错题/收藏为一次性新地图 */
+function ansOf(id){
+  if(session && session.answers) return session.answers[id];
+  return data.seq.a[id];
+}
+const answered = id => ansOf(id)!==undefined;
+const correct  = id => ansOf(id)===QS[id].a;
+
 function pct(done,total){ return total? Math.round(done/total*100) : 0; }
 function setRing(el, p){
   el.style.strokeDasharray = C;
@@ -584,6 +634,11 @@ function shuffleArr(a){
   for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
   return arr;
 }
+function fmtTime(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h=Math.floor(sec/3600), m=String(Math.floor(sec/60)%60).padStart(2,'0'), s=String(sec%60).padStart(2,'0');
+  return h>0? `${h}:${m}:${s}` : `${m}:${s}`;
+}
 let toastTimer=null;
 function toast(msg){
   const t=$('toast'); t.textContent=msg; t.classList.add('show');
@@ -592,24 +647,27 @@ function toast(msg){
 
 /* ================= 首页 ================= */
 function refreshHome(){
-  const n=QS.length, done=Object.keys(data.a).length,
-        ok=QS.reduce((s,q,i)=> s + (answered(i)&&correct(i)?1:0),0),
-        wrong=Object.keys(data.w).filter(id=>data.w[id]).length,
-        star=Object.keys(data.f).filter(id=>data.f[id]).length;
-  $('homePct').textContent = pct(done,n)+'%';
-  $('homeDone').textContent = `已刷 ${done}/${n}`;
-  $('cRight').textContent = done? Math.round(ok/done*100)+'%' : '—';
+  const n=QS.length;
+  const seqDone=Object.keys(data.seq.a).length;
+  const ok=QS.reduce((s,q,i)=> s + (data.seq.a[i]===q.a?1:0),0);
+  const wrong=Object.keys(data.w).filter(id=>data.w[id]).length;
+  const star=Object.keys(data.f).filter(id=>data.f[id]).length;
+  $('homePct').textContent = pct(seqDone,n)+'%';
+  $('homeDone').textContent = `已刷 ${seqDone}/${n}`;
+  $('cRight').textContent = seqDone? Math.round(ok/seqDone*100)+'%' : '—';
   $('cWrong').textContent = wrong;
   $('cStar').textContent = star;
   $('badgeWrong').textContent = wrong;
   $('badgeStar').textContent = star;
-  $('badgeRest').textContent = n-done;
-  $('goSub').textContent = done? `第 ${Math.min(data.pos||0,n-1)+1} 题 · 继续` : '从头开始';
+  $('badgeRest').textContent = n-seqDone;
+  $('badgeHist').textContent = data.hist.length;
+  $('goSub').textContent = seqDone? `第 ${Math.min(data.seq.pos||0,n-1)+1} 题 · 已答 ${seqDone}/${n}` : '从头开始 · 本轮成绩计入记录';
   $('btnWrong').classList.toggle('disabled', !wrong);
   $('btnStar').classList.toggle('disabled', !star);
-  $('btnRest').classList.toggle('disabled', done===n);
+  $('btnRest').classList.toggle('disabled', seqDone===n);
   $('btnClearW').classList.toggle('disabled', !wrong);
-  setTimeout(()=>setRing($('homeRing'), pct(done,n)), 60);
+  $('btnHist').classList.toggle('disabled', !data.hist.length);
+  setTimeout(()=>setRing($('homeRing'), pct(seqDone,n)), 60);
 }
 function show(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
@@ -617,19 +675,23 @@ function show(name){
   window.scrollTo(0,0);
 }
 function startSession(mode){
-  let list;
+  let list, answers;
   if(mode==='wrong')       list = QS.map((q,i)=>i).filter(i=>data.w[i]);
   else if(mode==='star')   list = QS.map((q,i)=>i).filter(i=>data.f[i]);
-  else if(mode==='rest')   list = QS.map((q,i)=>i).filter(i=>!answered(i));
+  else if(mode==='rest')   list = QS.map((q,i)=>i).filter(i=>data.seq.a[i]===undefined);
   else                     list = QS.map((q,i)=>i);
   if(mode==='shuffle')     list = shuffleArr(list);
   if(!list.length){
     toast(mode==='wrong'? '没有错题，太棒了 🎉' : mode==='star'? '还没有收藏题，刷题时点右上角 ☆' : '全部做完了 🎉');
     return;
   }
-  session = {list, idx:0, mode, shuffle: mode==='shuffle', exam:false};
-  if(mode==='all' && data.pos!=null && data.pos>0 && data.pos<list.length && !list.every(answered)){
-    session.idx = data.pos;
+  // 顺序与未做：继续累计的顺序进度；其他模式：全新一轮，互不影响
+  if(mode==='all' || mode==='rest') answers = data.seq.a;
+  else answers = {};
+  session = {list, idx:0, mode, shuffle: mode==='shuffle', exam:false, answers,
+             t0:Date.now(), acc:(mode==='all'? (data.seq.acc||0) : 0)};
+  if(mode==='all' && data.seq.pos>0 && data.seq.pos<list.length && !list.every(id=>answers[id]!==undefined)){
+    session.idx = data.seq.pos;
   }
   session.perm = {};
   QS.forEach((q,i)=>{
@@ -638,23 +700,25 @@ function startSession(mode){
   });
   $('examTimer').style.display='none';
   $('btnSubmit').style.display='none';
+  $('btnRestart').style.display = (mode==='all' && seqDone()>0)? '' : 'none';
   $('autoRow').style.display='';
-  $('autoSw').classList.toggle('on', data.auto);
+  $('autoSw').classList.remove('on');
   show('quiz');
   renderQuestion();
 }
+const seqDone = ()=>Object.keys(data.seq.a).length;
 
 /* ================= 模拟考试 ================= */
-let timerId=null;
 function startExam(){
   const list = shuffleArr(QS.map((q,i)=>i));
-  session = {list, idx:0, mode:'exam', shuffle:true, exam:true, examSel:{}};
+  session = {list, idx:0, mode:'exam', shuffle:true, exam:true, examSel:{}, answers:{}, t0:Date.now(), acc:0};
   session.perm = {};
   QS.forEach((q,i)=>{ session.perm[i] = shuffleArr([...Array(q.o.length).keys()]); });
   $('examTimer').style.display='';
   $('examTimer').classList.remove('low');
   $('examTimer').textContent='45:00';
   $('btnSubmit').style.display='';
+  $('btnRestart').style.display='none';
   $('autoRow').style.display='none';
   show('quiz');
   renderQuestion();
@@ -699,7 +763,7 @@ function renderQuestion(){
   sb.textContent = data.f[id]? '★' : '☆';
 
   const box=$('opts'); box.innerHTML='';
-  const chosen = isExam? undefined : data.a[id];
+  const chosen = isExam? undefined : session.answers[id];
   perm.forEach((oi,d)=>{
     const b=document.createElement('button');
     b.type='button'; b.className='optrow'; b.dataset.oi=oi; b.dataset.d=d;
@@ -741,13 +805,12 @@ function renderQuestion(){
 /* ================= 作答（原地更新，零重建） ================= */
 function answer(id, oi){
   if(answered(id)) return;
-  data.a[id]=oi;
+  session.answers[id]=oi;
   const q=QS[id], ok=oi===q.a;
   if(!ok) data.w[id]=true; else delete data.w[id];
-  if(session.mode==='all') data.pos = session.idx;
+  if(session.mode==='all' || session.mode==='rest') data.seq.pos = session.idx;
   store.save(data);
   vibrate(ok?10:[16,60,16]);
-  // 原地更新选项状态
   document.querySelectorAll('#opts .optrow').forEach(row=>{
     const orig=+row.dataset.oi;
     row.classList.add('locked');
@@ -784,7 +847,7 @@ function selectExam(id, oi){
   vibrate(8);
 }
 function showExplain(id){
-  const q=QS[id], chosen=data.a[id], ok=chosen===q.a;
+  const q=QS[id], chosen=session.answers[id], ok=chosen===q.a;
   const perm=session.perm[id];
   const dispL = q.t? (q.a===0?'A':'B') : LETTERS[perm.indexOf(q.a)];
   const ex=$('explain');
@@ -799,14 +862,18 @@ function showExplain(id){
 }
 $('redo').addEventListener('click', ()=>{
   const id=session.list[session.idx];
-  delete data.a[id]; delete data.w[id];
+  delete session.answers[id]; delete data.w[id];
+  if(session.mode==='all' || session.mode==='rest') data.seq.pos=session.idx;
   store.save(data);
   renderQuestion();
 });
 
 /* ================= 翻页（无依赖入场动画，永不卡死） ================= */
+let lastGoto=0;
 function goto(delta){
-  if(animating) return;
+  const now=Date.now();
+  if(now-lastGoto<120) return;              // 只防双击，不吞快速连点
+  lastGoto=now;
   const ni = session.idx + delta;
   if(ni<0 || ni>=session.list.length){
     if(delta>0) session.exam? submitExam() : finish();
@@ -814,50 +881,49 @@ function goto(delta){
   }
   const stage=$('qstage');
   const dir = delta>0? 1 : -1;
-  animating=true;
   session.idx=ni;
-  if(session.mode==='all'){ data.pos=session.idx; store.save(data); }
+  if(session.mode==='all' || session.mode==='rest'){ data.seq.pos=session.idx; store.save(data); }
   renderQuestion();
-  // 纯入场滑入动画：不依赖回调、不留透明尾帧；不支持动画的环境直接显示
   anim(stage,
     [{transform:`translateX(${dir*26}px)`, opacity:.15},{transform:'none', opacity:1}],
     {duration:420, easing:'cubic-bezier(.22,1,.36,1)'});
-  setTimeout(()=>{
-    animating=false;
-    if(session){ $('btnPrev').disabled = session.idx===0; $('btnNext').disabled=false; }
-  }, 320);
+  $('btnPrev').disabled = session.idx===0;
+  $('btnNext').disabled = false;
 }
 $('btnNext').addEventListener('click', ()=>goto(1));
 $('btnPrev').addEventListener('click', ()=>goto(-1));
 
-/* ================= 结果页 ================= */
+/* ================= 结果页（顺序/乱序/考试计入成绩记录，一题一分） ================= */
 function finish(){
   if(timerId){ clearInterval(timerId); timerId=null; }
-  let ok=0, no=0, done=0, un=0;
+  const src = session.exam? session.examSel : (session.answers||{});
+  let ok=0, no=0, un=0;
   const wrongIds=[], unIds=[];
-  if(session.exam){
-    session.list.forEach(id=>{
-      const s = session.examSel[id];
-      if(s===undefined){ un++; unIds.push(id); }
-      else if(s===QS[id].a) ok++;
-      else { no++; wrongIds.push(id); }
-    });
-    done = ok + no;
-  }else{
-    ok   = session.list.filter(id=>answered(id)&&correct(id)).length;
-    no   = session.list.filter(id=>answered(id)&&!correct(id)).length;
-    done = session.list.filter(answered).length;
-  }
+  session.list.forEach(id=>{
+    const s = src[id];
+    if(s===undefined){ un++; unIds.push(id); }
+    else if(s===QS[id].a) ok++;
+    else { no++; wrongIds.push(id); }
+  });
+  const done = ok+no, total = session.list.length;
   const p = pct(ok, done);
-  $('rOk').textContent=ok; $('rNo').textContent=no; $('rTot').textContent=done;
-  if(session.exam){
-    const used = 45*60 - Math.max(0, Math.round((session.deadline-Date.now())/1000));
-    const mm = String(Math.floor(Math.min(used,2700)/60)).padStart(2,'0');
-    const ss = String(Math.min(used,2700)%60).padStart(2,'0');
-    $('resSub').textContent = `考试共 ${session.list.length} 题 · 未做 ${un} 题 · 用时 ${mm}:${ss}`;
+  let sec;
+  if(session.exam) sec = 45*60 - Math.max(0, Math.round((session.deadline-Date.now())/1000));
+  else sec = Math.round((Date.now()-session.t0)/1000) + (session.acc||0);
+  // 计入成绩记录
+  const key = MODE_KEY[session.mode];
+  if(key){
+    data.hist.unshift({m:key, s:ok, t:total, d:sec, ts:Date.now()});
+    if(data.hist.length>50) data.hist.length=50;
+    $('resSaved').style.display='';
   }else{
-    $('resSub').textContent = `本轮共 ${session.list.length} 题 · 已做 ${done} 题`;
+    $('resSaved').style.display='none';
   }
+  // 顺序一轮完成后重置，下一轮全新开始
+  if(session.mode==='all'){ data.seq={a:{}, pos:0, t0:Date.now(), acc:0}; }
+  store.save(data);
+  $('rOk').textContent=ok; $('rNo').textContent=no; $('rTot').textContent=done;
+  $('resSub').textContent = `${MODE_TITLE[session.mode]} · ${total} 题 · 未做 ${un} 题 · 用时 ${fmtTime(sec)}`;
   $('resPct').textContent = p+'%';
   $('resTitle').textContent = p>=90? '太强了 🏆' : p>=70? '很不错 👏' : p>=50? '继续加油 💪' : '再刷一轮 🔁';
   show('result');
@@ -865,7 +931,7 @@ function finish(){
   requestAnimationFrame(()=>setTimeout(()=>setRing($('resRing'), p), 80));
   $('btnAgainWrong').style.display = (session.exam || !no)? 'none':'flex';
   const rv=$('review');
-  if(session.exam && (wrongIds.length || unIds.length)){
+  if(wrongIds.length || (session.exam && unIds.length)){
     let html='<h4>错题回顾（共 '+(wrongIds.length+unIds.length)+' 题）</h4>';
     wrongIds.forEach(id=>{
       const q=QS[id], L=q.t? (q.a===0?'A':'B') : LETTERS[q.a];
@@ -883,6 +949,46 @@ function finish(){
 }
 $('btnAgainWrong').addEventListener('click', ()=>startSession('wrong'));
 $('btnHome').addEventListener('click', ()=>{ session=null; refreshHome(); show('home'); });
+
+/* ================= 成绩记录页 ================= */
+function renderHist(){
+  const h=data.hist;
+  $('hCount').textContent = h.length;
+  if(h.length){
+    const pcts=h.map(e=>Math.round(e.s/e.t*100));
+    $('hAvg').textContent = Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length)+'%';
+    $('hBest').textContent = Math.max(...pcts)+'%';
+  }else{
+    $('hAvg').textContent='—'; $('hBest').textContent='—';
+  }
+  const g=$('histList'); g.innerHTML='';
+  if(!h.length){
+    g.innerHTML='<p style="text-align:center;color:var(--ink3);padding:20px 0;font-size:14px">还没有成绩记录<br>完成一轮顺序 / 乱序 / 模拟考试后自动记录</p>';
+    return;
+  }
+  const meta={seq:{n:'顺序刷题',c:'var(--blue)'},rand:{n:'乱序刷题',c:'var(--purple)'},exam:{n:'模拟考试',c:'var(--orange)'}};
+  h.forEach(e=>{
+    const m=meta[e.m]||meta.seq;
+    const d=new Date(e.ts);
+    const pctN=Math.round(e.s/e.t*100);
+    const color=pctN>=90?'var(--green)':pctN>=60?'var(--orange)':'var(--red)';
+    const row=document.createElement('div');
+    row.className='row';
+    row.innerHTML=`<span class="ricon" style="background:${m.c}">${H_ICON[e.m]||H_ICON.seq}</span>`+
+      `<span class="rt">${m.n}<span class="rsub">${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · 用时 ${fmtTime(e.d)}</span></span>`+
+      `<span style="font-size:17px;font-weight:700;color:${color};font-variant-numeric:tabular-nums">${e.s}/${e.t}</span>`+
+      `<span style="font-size:12px;color:var(--ink2);width:38px;text-align:right;font-variant-numeric:tabular-nums">${pctN}%</span>`;
+    g.appendChild(row);
+  });
+}
+$('btnHist').addEventListener('click', ()=>{ renderHist(); show('hist'); });
+$('btnHistBack').addEventListener('click', ()=>{ refreshHome(); show('home'); });
+$('btnClearHist').addEventListener('click', ()=>{
+  if(confirm('清空所有成绩记录？')){
+    data.hist=[]; store.save(data);
+    toast('成绩记录已清空'); renderHist();
+  }
+});
 
 /* ================= 收藏 & 开关 ================= */
 $('starBtn').addEventListener('click', ()=>{
@@ -911,7 +1017,7 @@ function openSheet(){
     if(session && session.exam){
       if(session.examSel[id]!==undefined) c.classList.add('sel');
     }else{
-      if(answered(id)) c.classList.add(correct(id)?'done-ok':'done-no');
+      if(ansOf(id)!==undefined) c.classList.add(ansOf(id)===QS[id].a?'done-ok':'done-no');
     }
     if(data.f[id]) c.classList.add('star');
     if(session && pos===session.idx) c.classList.add('cur');
@@ -941,6 +1047,14 @@ $('btnWrong').addEventListener('click', ()=>startSession('wrong'));
 $('btnStar').addEventListener('click', ()=>startSession('star'));
 $('btnRest').addEventListener('click', ()=>startSession('rest'));
 $('btnSubmit').addEventListener('click', submitExam);
+$('btnRestart').addEventListener('click', ()=>{
+  if(!session || session.mode!=='all') return;
+  if(confirm('重新开始顺序刷题？本轮已答进度清空（成绩记录、错题本、收藏保留）。')){
+    data.seq={a:{}, pos:0, t0:Date.now(), acc:0};
+    store.save(data);
+    startSession('all');
+  }
+});
 $('btnClearW').addEventListener('click', ()=>{
   if(confirm('清空所有错题记录？')){
     data.w={}; store.save(data);
@@ -948,8 +1062,8 @@ $('btnClearW').addEventListener('click', ()=>{
   }
 });
 $('btnReset').addEventListener('click', ()=>{
-  if(confirm('确定清空所有刷题进度吗？（收藏也会清空）')){
-    data={a:{},w:{},f:{},auto:data.auto}; store.save(data);
+  if(confirm('确定清空所有刷题进度吗？（顺序进度、错题、收藏、成绩记录都会清空）')){
+    data={seq:{a:{},pos:0,t0:Date.now(),acc:0},w:{},f:{},hist:[],auto:false}; store.save(data);
     toast('已重置'); refreshHome();
   }
 });
@@ -957,13 +1071,18 @@ $('btnBack').addEventListener('click', ()=>{
   if(session && session.exam){
     if(!confirm('退出考试？本次作答不会保存。')) return;
   }
+  if(session && session.mode==='all'){
+    data.seq.acc += (Date.now()-session.t0)/1000;
+    data.seq.pos = session.idx;
+    store.save(data);
+  }
   if(timerId){ clearInterval(timerId); timerId=null; }
   session=null; refreshHome(); show('home');
 });
 
 /* 键盘（平板外接键盘） */
 document.addEventListener('keydown', e=>{
-  if(!session || animating) return;
+  if(!session) return;
   if(e.key==='ArrowRight') goto(1);
   if(e.key==='ArrowLeft') goto(-1);
   const k=e.key.toUpperCase();
@@ -980,8 +1099,9 @@ document.addEventListener('keydown', e=>{
 /* ================= 启动 ================= */
 document.addEventListener('DOMContentLoaded', ()=>{
   refreshHome();
-  setRing($('homeRing'), pct(Object.keys(data.a).length, QS.length));
+  setRing($('homeRing'), pct(Object.keys(data.seq.a).length, QS.length));
 });
+
 </script>
 </body>
 </html>
